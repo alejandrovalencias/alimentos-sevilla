@@ -1,0 +1,65 @@
+export const AREAS = ['Tecnología', 'Finanzas', 'Recursos Humanos', 'Operaciones'] as const;
+export const ESTADOS = ['Pendiente', 'En curso', 'Resuelta'] as const;
+export const PRIORIDADES = ['Baja', 'Media', 'Alta'] as const;
+
+export type Area = (typeof AREAS)[number];
+export type Estado = (typeof ESTADOS)[number];
+export type Prioridad = (typeof PRIORIDADES)[number];
+
+export interface Usuario {
+  id: string;
+  email: string;
+  nombre: string;
+}
+
+export interface Analisis {
+  id: string;
+  categoria: string;
+  area: Area;
+  prioridad: Prioridad;
+  impacto: string;
+  accionRecomendada: string;
+  origen: 'simulado' | 'openai';
+  modelo: string | null;
+  createdAt: string;
+}
+
+export interface Notificacion {
+  id: string;
+  resultado: 'enviada' | 'fallida';
+  idExterno: string | null;
+  detalleError: string | null;
+  createdAt: string;
+}
+
+export interface Solicitud {
+  id: string;
+  codigo: string;
+  titulo: string;
+  descripcion: string;
+  area: Area;
+  estado: Estado;
+  prioridad: Prioridad;
+  creadoPor: { id: string; nombre: string } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SolicitudDetalle extends Solicitud {
+  analisis: Analisis | null;
+  notificaciones: Notificacion[];
+}
+
+export interface Filtros {
+  estado?: Estado;
+  prioridad?: Prioridad;
+  area?: Area;
+}
+
+export interface DatosSolicitud {
+  titulo: string;
+  descripcion: string;
+  area: Area;
+  prioridad: Prioridad;
+  estado?: Estado;
+}
