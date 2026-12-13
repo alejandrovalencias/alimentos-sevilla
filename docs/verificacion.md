@@ -55,6 +55,22 @@ API; **✔ navegador** comprobado con el recorrido de interfaz en Chromium (abaj
 Caso de timeout (servicio que acepta la conexión pero no responde): cubierto por la prueba
 `servicio que no responde → timeout dentro del límite` (504 en la API, límite 5000 ms).
 
+## Desde un clon limpio de GitHub (reproducibilidad)
+
+`git clone` del repositorio (commit `c807cb4`) en una carpeta vacía, siguiendo el README con el
+`.env.example` sin cambios (modo simulado, sin clave de OpenAI; solo se usó otra `DB_NAME` para no
+tocar la base local) — 2026-12-13:
+
+| Paso | Resultado |
+|---|---|
+| Contenido | ✔ código de los 5 proyectos con `package-lock.json`, 3 migraciones, seed, Dockerfiles, docs y evidencias; sin `.env`, `node_modules` ni PDF |
+| `npm ci` en backend, notificaciones, frontend y mcp | ✔ |
+| Base de datos desde cero (`db:crear`, `migration:run`, `seed`) | ✔ creada, 3 migraciones, usuario demo + 6 solicitudes |
+| Backend unitarias / e2e / build | ✔ 50/50 · 57/57 · OK |
+| Notificaciones / MCP / frontend build | ✔ 11/11 · 9/9 · OK |
+| App completa en el navegador | ✔ login, crear (análisis "Simulado"), notificación 201, servicio detenido → error, reintento OK |
+| `docker compose config` y build de las 3 imágenes | ✔ |
+
 ## Contenedores (docker compose)
 
 `docker compose up -d --build` y recorrido en http://localhost:8080 (2026-12-13):

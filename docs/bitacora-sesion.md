@@ -20,7 +20,8 @@ Las horas salen del historial de git (`git log --date=format:'%H:%M'`).
 | Ajustes: acción hasta 400 caracteres, indicador solo en el análisis | 13:51 | 13:56 | 5 min |
 | Fecha y hora en listados; docker-compose completo (reto) | 13:56 | 14:08 | 12 min |
 | Docker (BD inexistente) y servidor MCP (reto) | 14:08 | 14:27 | 19 min |
-| **Total desde el spec** | **11:31** | **14:27** | **≈ 2 h 56 min** |
+| Evidencia MCP, verificación desde clon limpio y documentación final | 14:27 | 15:00 | 33 min |
+| **Total desde el spec** | **11:31** | **15:00** | **≈ 3 h 29 min** |
 
 Los mínimos quedaron completos y verificados a las 12:08 (≈ 37 min desde el spec), muy por debajo
 del límite de 4 h. Las mejoras posteriores (≈ 1 h) caben en la hora adicional para retos.
@@ -74,7 +75,9 @@ Pendiente del candidato: grabar el video demostrativo.
 | 14:08 | `008fe2d` | docker-compose completo: frontend (nginx), backend, notificaciones y Postgres con un solo comando |
 | 14:18 | `ef4fe9c` | Docker: crear la base de datos si no existe |
 | 14:27 | `e8a0a42` | Servidor MCP: `consultar_solicitudes_pendientes` (solo lectura, con control de acceso) |
-| 14:49 | — | Evidencia MCP desde Claude Code (registro, consulta y acceso denegado) |
+| 14:49 | `c807cb4` | Evidencia MCP desde Claude Code (registro, consulta y acceso denegado) |
+| 14:59 | — | Verificación desde un clon limpio de GitHub: instalación, BD desde cero, todas las suites, app completa e imágenes Docker |
+| 15:00 | — | Actualización final de bitácora, verificación y nota de cierre |
 
 ## Decisiones relevantes
 
@@ -95,4 +98,6 @@ Pendiente del candidato: grabar el video demostrativo.
 | Backend e2e (`npm run test:e2e`) | 57/57 |
 | Notificaciones (`npm test`) | 11/11 |
 | Frontend (`npm run build`) | compila sin errores |
+| MCP (`npm test`) | 9/9 |
+| Desde un clon limpio de GitHub | todas las suites en verde, app completa y build de imágenes Docker |
 | Recorrido de interfaz (`e2e-ui`) | 34/34 (al cierre de los mínimos) |
