@@ -5,6 +5,7 @@ import { resolve } from 'path';
 import { dbOptions } from './config/db-options';
 import { AuthModule } from './auth/auth.module';
 import { SolicitudesModule } from './solicitudes/solicitudes.module';
+import { NotificacionesModule } from './notificaciones/notificaciones.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { SolicitudesModule } from './solicitudes/solicitudes.module';
     }),
     AuthModule,
     SolicitudesModule,
+    NotificacionesModule,
   ],
 })
 export class AppModule {}
