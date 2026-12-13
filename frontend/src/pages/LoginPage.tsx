@@ -56,7 +56,7 @@ export function LoginPage() {
           component="img"
           src={LOGO_BLANCO}
           alt="Alimentos Sevilla"
-          sx={{ width: { xs: 190, sm: 240, md: 'min(420px, 80%)' }, height: 'auto', display: 'block', mt: { md: 4 } }}
+          sx={{ width: { xs: 160, sm: 190, md: 250 }, height: 'auto', display: 'block', mt: { md: 2 } }}
         />
         <Box sx={{ maxWidth: 420, display: { xs: 'none', md: 'block' } }}>
           <Typography sx={{ fontSize: '1.15rem', lineHeight: 1.5, opacity: 0.92 }}>
