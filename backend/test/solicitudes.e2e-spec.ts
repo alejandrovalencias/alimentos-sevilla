@@ -121,6 +121,16 @@ describe('Solicitudes (e2e)', () => {
     expect((await http().delete(`/api/solicitudes/${id}`).set('Cookie', cookie)).status).toBe(404);
   });
 
+  it('PATCH con campos null → 400 (no 500)', async () => {
+    const c = await http().post('/api/solicitudes').set('Cookie', cookie).send(nueva);
+    const id = c.body.id as string;
+    for (const campo of ['titulo', 'descripcion', 'area', 'prioridad', 'estado']) {
+      const r = await http().patch(`/api/solicitudes/${id}`).set('Cookie', cookie).send({ [campo]: null });
+      expect([campo, r.status]).toEqual([campo, 400]);
+    }
+    await http().delete(`/api/solicitudes/${id}`).set('Cookie', cookie);
+  });
+
   it('el HTML se guarda como texto literal', async () => {
     const html = '<script>alert(1)</script>';
     const c = await http().post('/api/solicitudes').set('Cookie', cookie).send({ ...nueva, titulo: html });

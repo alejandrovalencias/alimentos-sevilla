@@ -7,7 +7,7 @@ Requisitos: `docker compose up -d postgres`, migraciones y seed aplicados.
 | Comando | Cubre | Resultado (2026-12-13) |
 |---|---|---|
 | `cd backend && npm test` | Análisis simulado (reglas, tildes, determinismo, HTML), validador de análisis (estructura, catálogos, longitudes), cliente de notificaciones contra servidores HTTP reales (201, cuerpo malformado, 200≠201, 400, servicio detenido, timeout), servicio de notificaciones (registro `enviada`/`fallida` y código HTTP por tipo de fallo) | 30/30 ✔ |
-| `cd backend && npm run test:e2e` | Login/logout/me, cookie httpOnly, 401 sin sesión o con cookie manipulada, CRUD completo, filtros, indicadores, validación (espacios, longitudes, catálogo, campos no permitidos), id no uuid → 400, inexistente → 404, HTML guardado literal | 22/22 ✔ |
+| `cd backend && npm run test:e2e` | Login/logout/me, cookie httpOnly, 401 sin sesión o con cookie manipulada, CRUD completo, filtros, indicadores, validación (espacios, longitudes, catálogo, campos no permitidos), id no uuid → 400, inexistente → 404, HTML guardado literal, PATCH con null → 400 | 23/23 ✔ |
 | `cd notificaciones && npm test` | Contrato: 201 con ids incrementales, 400 `datos_invalidos` por cada campo, JSON malformado, cuerpo no JSON | 11/11 ✔ |
 
 ## Comprobaciones manuales
