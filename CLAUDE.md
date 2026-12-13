@@ -68,6 +68,10 @@ Usuario demo: `demo@sevilla.local` / `Demo1234!` (de `SEED_DEMO_*` en `.env`).
   502/503/504 según el fallo. Cada intento se guarda (`enviada`/`fallida`) **antes** de responder.
 - **Historial**: `historial_solicitudes` registra quién, qué y cuándo (cambios antes/después).
   Sin FK a `solicitudes` a propósito, para conservar la traza tras eliminar.
+- **Swagger**: `src/swagger.ts` (UI en `/api/docs`, JSON en `/api/docs-json`, desactivado en
+  producción). Los DTO llevan `@ApiProperty` explícito (el plugin no funciona con ts-jest +
+  `isolatedModules`); cada endpoint, `@ApiOperation` y sus respuestas (`common/swagger-respuestas.ts`).
+  Al añadir un endpoint, documentarlo y añadirlo a `test/swagger.e2e-spec.ts`.
 - **Paginación**: `PaginacionDto` (`pagina`, `porPagina` 1–100) y respuesta
   `{ items, total, pagina, porPagina }`.
 

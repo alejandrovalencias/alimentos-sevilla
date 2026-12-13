@@ -142,6 +142,11 @@ Migración: `backend/src/database/migrations/`. Seed: `backend/src/database/seed
 
 ## 5. API
 
+**Documentación interactiva (Swagger / OpenAPI):** con la API arriba, abrir
+**http://localhost:3000/api/docs** (especificación JSON en `/api/docs-json`). Desde ahí se puede
+ejecutar `POST /api/auth/login` con el usuario demo y probar el resto de endpoints con esa sesión.
+Se desactiva con `NODE_ENV=production`.
+
 Base: `http://localhost:3000/api` (o `http://localhost:5173/api` vía proxy). Todas las rutas
 salvo `login`/`logout` exigen la cookie de sesión `access_token` (JWT, httpOnly, SameSite=Lax,
 8 h). Errores con formato `{ "statusCode", "error", "message", "detalles"? }`, sin trazas.
@@ -272,7 +277,7 @@ aprovechó, qué se corrigió y cómo se verificó.
 
 - **Inicio** (spec): 2026-12-13 11:31 (UTC-05:00, Colombia)
 - **Mínimos completos y verificados**: 12:08 (≈ 37 min)
-- **Fin del desarrollo** (mejoras incluidas): 13:15 (≈ 1 h 44 min en total)
+- **Fin del desarrollo** (mejoras incluidas): 13:17 (≈ 1 h 46 min en total)
 - **Video demostrativo**: _(pendiente de grabar; añadir enlace)_
 - Detalle por commit: [`docs/bitacora-sesion.md`](docs/bitacora-sesion.md).
 
@@ -289,7 +294,7 @@ recorrido de interfaz en navegador real.
 filtros); historial de cambios (auditoría: quién creó, editó, eliminó, re-analizó o notificó,
 con valores antes/después, botón *Historial* en el listado y el detalle); menú con dos
 secciones y consulta de solo lectura de notificaciones (indicadores, filtro, paginación);
-límite de intentos de login (429); contador de caracteres en el formulario; identidad visual
+límite de intentos de login (429); documentación Swagger/OpenAPI en `/api/docs`; contador de caracteres en el formulario; identidad visual
 de Alimentos Sevilla.
 
 **Limitaciones conocidas**: el contador `NOT-xxx` es en memoria (se reinicia con el servicio);

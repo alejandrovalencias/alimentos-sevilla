@@ -2,6 +2,7 @@ import { BadRequestException, INestApplication, ValidationError, ValidationPipe 
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { HttpExceptionFilter } from './common/http-exception.filter';
+import { configurarSwagger } from './swagger';
 
 function aplanar(errores: ValidationError[], prefijo = ''): { campo: string; mensajes: string[] }[] {
   return errores.flatMap((e) => {
@@ -32,4 +33,5 @@ export function configurarApp(app: INestApplication): void {
     }),
   );
   app.useGlobalFilters(new HttpExceptionFilter());
+  configurarSwagger(app);
 }
