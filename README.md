@@ -207,6 +207,10 @@ cd backend && npm run test:e2e  # e2e contra la BD local: auth, acceso protegido
 cd notificaciones && npm test   # contrato 201/400 del servicio simulado
 ```
 
+Recorrido de interfaz en navegador real (Playwright), 34 comprobaciones incluida la vista
+móvil y el fallo/reintento de notificaciones: ver [`docs/verificacion.md`](docs/verificacion.md)
+y `e2e-ui/`.
+
 Checklist manual con pasos y resultados: [`docs/verificacion.md`](docs/verificacion.md).
 
 ## 7. Seguridad
@@ -261,7 +265,7 @@ aprovechó, qué se corrigió y cómo se verificó.
   escritorio, tarjetas en móvil); análisis IA simulado validado, guardado, visible en el detalle
   con etiqueta "Simulado", re-analizar y aplicar sugerencia con confirmación explícita; servicio
   de notificaciones independiente con 201/400, timeout de 5 s, registro de intentos y
-  reintento manual; migraciones, seed reproducible y reinicio de datos; pruebas unitarias y e2e.
+  reintento manual; migraciones, seed reproducible y reinicio de datos; pruebas unitarias, e2e de API y recorrido de interfaz en navegador real.
 - **Limitaciones conocidas**: el contador `NOT-xxx` es en memoria (se reinicia con el servicio);
   las pruebas e2e usan la base local de desarrollo (crean y borran sus propios datos); sin
   paginación; un solo rol; `migration:generate` muestra diferencias cosméticas de nombres de

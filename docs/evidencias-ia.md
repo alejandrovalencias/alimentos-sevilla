@@ -64,3 +64,16 @@ tareas, (5) implementación tarea a tarea con pruebas primero y un commit por ta
   (64 pruebas automatizadas en total, ver [`verificacion.md`](verificacion.md)).
 - El flujo de notificaciones se probó contra el proceso real: 201, 400 directo al servicio,
   servicio detenido (503 en 0,04 s, intento registrado como fallido) y reintento tras reiniciar.
+
+### 5. Recorrido de la interfaz con navegador real
+
+> **Prompt:** "has tú mismo la prueba con el navegador, te doy permiso que revises todo el
+> funcionamiento"
+
+- **Aprovechado:** la IA escribió `e2e-ui/recorrido.js` (Playwright + Chromium), que recorre
+  login, filtros, creación, análisis, aplicar sugerencia, envío/fallo/reintento de
+  notificaciones, edición, eliminación, HTML literal, vista móvil y logout, con capturas.
+- **Corregido:** la primera ejecución dio 33/34: la comprobación del historial "Fallida" se
+  hacía antes de que el detalle se recargara (la captura mostraba que sí aparecía). Se cambió
+  a esperar el elemento.
+- **Verificación:** 34/34 OK y revisión visual de las capturas de escritorio y móvil.

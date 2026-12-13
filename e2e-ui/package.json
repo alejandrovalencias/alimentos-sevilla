@@ -1,0 +1,13 @@
+{
+  "name": "e2e-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Recorrido de la interfaz con un navegador real (Playwright + Chromium)",
+  "scripts": {
+    "instalar-navegador": "playwright install chromium",
+    "recorrido": "node recorrido.js .."
+  },
+  "dependencies": {
+    "playwright": "1.66.0"
+  }
+}
