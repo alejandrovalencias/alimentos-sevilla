@@ -38,34 +38,22 @@ tareas, (5) implementación tarea a tarea con pruebas primero y un commit por ta
 - **Corregido:** se incorporó el contrato literal del PDF al diseño y se fijó que área y
   prioridad son obligatorias (el análisis nunca rellena campos).
 
-### 3. Generación del proyecto: versiones incompatibles
+### 3. Correcciones a lo que generó la IA: versiones y migración
 
 > **Prompt:** "si, apruebo el diseño, empecemos"
 
-- **Problema detectado:** `@nestjs/cli@latest` generó NestJS 12 (ESM + Vitest) y `npm i`
-  instaló `@nestjs/config` 12 (solo ESM), que rompió Jest con
-  `Must use import to load ES Module`.
-- **Corregido:** se regeneró con `@nestjs/cli@11` (CommonJS + Jest, la versión que domina el
-  candidato) y se fijaron `@nestjs/config@4`, `@nestjs/jwt@11`, `@nestjs/typeorm@11`.
-- **Verificación:** `npm run test:e2e` pasó (10/10) tras el cambio.
-
-### 4. Migración generada con errores
-
-- **Problema detectado:** `migration:generate` creó dos veces los tipos enum compartidos
-  (`area_enum`, `prioridad_enum`), lo que falla al ejecutarse, y dependía de la extensión
-  `uuid-ossp`.
-- **Corregido:** migración inicial escrita a mano con enums compartidos, secuencia para el
+- **Problema 1:** `@nestjs/cli@latest` generó NestJS 12 (ESM + Vitest) y `npm i` instaló
+  `@nestjs/config` 12 (solo ESM), lo que rompió Jest (`Must use import to load ES Module`).
+  **Corregido:** se regeneró con `@nestjs/cli@11` (CommonJS + Jest, la versión que domina el
+  candidato) y se fijaron `@nestjs/config@4`, `@nestjs/jwt@11` y `@nestjs/typeorm@11`.
+- **Problema 2:** `migration:generate` creó dos veces los tipos enum compartidos (`area_enum`,
+  `prioridad_enum`), lo que falla al ejecutarse, y dependía de la extensión `uuid-ossp`.
+  **Corregido:** migración inicial escrita a mano con enums compartidos, secuencia para el
   código `SOL-001`, `gen_random_uuid()` e índices para los filtros.
-- **Verificación:** `npm run db:reset` dos veces seguidas → códigos `SOL-001..SOL-006` en ambas.
+- **Verificación:** `npm run test:e2e` en verde tras el cambio de versiones, y
+  `npm run db:reset` dos veces seguidas → códigos `SOL-001..SOL-006` en ambas.
 
-## Cómo se comprobó el resultado
-
-- Backend y servicio de notificaciones: cada componente con la prueba primero, vista fallar antes de implementar
-  (97 pruebas automatizadas en total, ver [`verificacion.md`](verificacion.md)).
-- El flujo de notificaciones se probó contra el proceso real: 201, 400 directo al servicio,
-  servicio detenido (503 en 0,04 s, intento registrado como fallido) y reintento tras reiniciar.
-
-### 5. Recorrido de la interfaz con navegador real
+### 4. Recorrido de la interfaz con navegador real
 
 > **Prompt:** "has tú mismo la prueba con el navegador, te doy permiso que revises todo el
 > funcionamiento"

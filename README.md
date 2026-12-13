@@ -280,6 +280,7 @@ aprovechó, qué se corrigió y cómo se verificó.
 - **Fin del desarrollo** (mejoras incluidas): 13:17 (≈ 1 h 46 min en total)
 - **Video demostrativo**: _(pendiente de grabar; añadir enlace)_
 - Detalle por commit: [`docs/bitacora-sesion.md`](docs/bitacora-sesion.md).
+- Lista de comprobación de los entregables obligatorios: [`docs/entregable-obligatorio.md`](docs/entregable-obligatorio.md).
 
 **Funcionalidades completas (mínimos)**: login/logout con sesión protegida en servidor; CRUD
 de solicitudes con confirmación al eliminar; filtros por estado, prioridad y área; indicadores
