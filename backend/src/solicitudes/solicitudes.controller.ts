@@ -1,7 +1,9 @@
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UsuarioActual } from '../auth/usuario-actual.decorator';
-import { Api400, Api401, ApiId } from '../common/swagger-respuestas';
+import { Roles } from '../auth/roles.decorator';
+import { Rol } from '../common/catalogos';
+import { Api400, Api401, Api403, ApiId } from '../common/swagger-respuestas';
 import { COOKIE_AUTH } from '../swagger';
 import type { UsuarioSesion } from '../auth/usuario-actual.decorator';
 import { ActualizarSolicitudDto } from './dto/actualizar-solicitud.dto';
@@ -86,9 +88,11 @@ export class SolicitudesController {
     return this.solicitudes.actualizar(id, dto, usuario.id);
   }
 
-  @ApiOperation({ summary: 'Eliminar solicitud', description: 'Borra también su análisis y notificaciones; el historial de cambios se conserva.' })
+  @ApiOperation({ summary: 'Eliminar solicitud (solo admin)', description: 'Borra también su análisis y notificaciones; el historial de cambios se conserva.' })
   @ApiNoContentResponse({ description: 'Eliminada' })
   @ApiId()
+  @Api403()
+  @Roles(Rol.Admin)
   @Delete(':id')
   @HttpCode(204)
   async eliminar(@Param('id', uuid) id: string, @UsuarioActual() usuario: UsuarioSesion): Promise<void> {

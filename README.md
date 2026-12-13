@@ -57,12 +57,14 @@ cd backend && npm run start:dev
 cd frontend && npm run dev
 ```
 
-Abrir **http://localhost:5173** e iniciar sesión con el usuario de demostración:
+Abrir **http://localhost:5173** e iniciar sesión con un usuario de demostración:
 
-- Email: `demo@sevilla.local`
-- Contraseña: `Demo1234!`
+| Rol | Email | Contraseña | Puede |
+|---|---|---|---|
+| **Administrador** | `demo@sevilla.local` | `Demo1234!` | todo, incluido **eliminar** solicitudes y **gestionar usuarios** (pestaña *Usuarios*) |
+| **Usuario** | `operador@sevilla.local` | `Operador123` | ver, crear, editar, re-analizar y notificar; **no** elimina ni gestiona usuarios |
 
-Ambos valores vienen de `SEED_DEMO_EMAIL` / `SEED_DEMO_PASSWORD` del `.env`; para usar otro
+Vienen de `SEED_DEMO_*` (admin) y `SEED_USUARIO_*` (usuario) del `.env`; para usar otro
 usuario ficticio, cámbialos y ejecuta `npm run seed` en `backend/`. La contraseña se guarda con
 bcrypt; nunca en texto plano.
 
@@ -117,7 +119,8 @@ completo: `docker compose down -v`.
 | `AI_MODE` | Proveedor de análisis: `simulado` (por defecto) u `openai` | `simulado` |
 | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_TIMEOUT_MS` | Solo para el modelo real opcional ([§4.1](#41-modelo-real-de-ia-opcional)) | vacío, `gpt-5.6-luna`, `15000` |
 | `NOTIF_HOST`, `NOTIF_PORT` | Dónde escucha el servicio de notificaciones | `127.0.0.1`, `4001` |
-| `SEED_DEMO_EMAIL`, `SEED_DEMO_PASSWORD` | Usuario ficticio creado por el seed | `demo@sevilla.local`, `Demo1234!` |
+| `SEED_DEMO_EMAIL`, `SEED_DEMO_PASSWORD` | Usuario ficticio **admin** creado por el seed | `demo@sevilla.local`, `Demo1234!` |
+| `SEED_USUARIO_EMAIL`, `SEED_USUARIO_PASSWORD` | Usuario ficticio de rol **usuario** creado por el seed | `operador@sevilla.local`, `Operador123` |
 | `LOGIN_MAX_INTENTOS`, `LOGIN_VENTANA_SEG` | Límite de intentos de login por IP | `5`, `60` |
 | `MCP_EMAIL`, `MCP_PASSWORD` | Usuario de la app con el que se autentica el servidor MCP | `demo@sevilla.local`, `Demo1234!` |
 
@@ -155,7 +158,7 @@ usuarios 1 ──< N historial_solicitudes (solicitud_id + codigo copiados, sin 
 
 | Tabla | Campos principales | Relación |
 |---|---|---|
-| `usuarios` | id (uuid), email (único), nombre, password_hash, created_at, updated_at | crea solicitudes |
+| `usuarios` | id (uuid), email (único), nombre, password_hash, **rol** (`admin`/`usuario`), created_at, updated_at | crea solicitudes |
 | `solicitudes` | id, codigo (`SOL-001`, secuencia), titulo, descripcion, area, estado, prioridad, creado_por_id, created_at, updated_at | FK a usuarios (RESTRICT) |
 | `analisis_ia` | id, solicitud_id, categoria, area, prioridad, impacto, accion_recomendada, origen (`simulado`/`openai`), modelo, created_at, updated_at | FK a solicitudes (CASCADE); se muestra el más reciente |
 | `notificaciones` | id, solicitud_id, resultado (`enviada`/`fallida`), id_externo (`NOT-001`), detalle_error, created_at, updated_at | FK a solicitudes (CASCADE) |
@@ -219,11 +222,13 @@ salvo `login`/`logout` exigen la cookie de sesión `access_token` (JWT, httpOnly
 | GET | `/solicitudes/:id` | 200 solicitud + `analisis` + `notificaciones` | 400 id no uuid, 401, 404 |
 | POST | `/solicitudes` | 201 solicitud + análisis | 400 validación, 401 |
 | PATCH | `/solicitudes/:id` | 200 | 400, 401, 404 |
-| DELETE | `/solicitudes/:id` | 204 | 400, 401, 404 |
+| DELETE | `/solicitudes/:id` | 204 (**solo admin**) | 400, 401, **403**, 404 |
 | POST | `/solicitudes/:id/analisis` | 201 nuevo análisis | 401, 404 |
 | GET | `/solicitudes/:id/historial` | 200 traza de auditoría (más reciente primero): `accion`, `usuario`, `cambios` `{campo: {antes, despues}}`, `detalle`, `createdAt`. Funciona aunque la solicitud se haya eliminado | 400 id no uuid, 401, 404 sin solicitud ni historial |
 | GET | `/notificaciones?resultado=&pagina=1&porPagina=10` | 200 `{items, total, pagina, porPagina}`: intentos guardados (más recientes primero) con código y título de su solicitud | 400 resultado fuera de `enviada`/`fallida` o paginación inválida, 401 |
 | GET | `/notificaciones/indicadores` | 200 `{total, enviadas, fallidas}` | 401 |
+| GET | `/usuarios` | 200 lista de usuarios sin contraseñas (**solo admin**) | 401, 403 |
+| POST | `/usuarios` | 201 `{id, email, nombre, rol, createdAt}` (**solo admin**; contraseña con bcrypt) | 400, 401, 403, 409 email repetido |
 | GET | `/analisis/modo` | 200 `{modo: "openai" \| "simulado", modelo}` (modo de IA activo; nunca la clave) | 401 |
 | POST | `/solicitudes/:id/notificaciones` | 201 `{id_externo, estado, notificacion}` | 404, 502 respuesta inválida/rechazada, 503 servicio caído, 504 sin respuesta en 5 s |
 
@@ -303,6 +308,9 @@ Checklist manual con pasos y resultados: [`docs/verificacion.md`](docs/verificac
 ## 7. Seguridad
 
 - Secretos solo en `.env` (ignorado); `.env.example` con valores locales ficticios.
+- **Roles**: `admin` y `usuario`. El rol viaja en el JWT y el guard global lo exige en las rutas
+  marcadas con `@Roles('admin')` (eliminar solicitudes, gestionar usuarios) → 403 si no. El
+  frontend oculta esas opciones, pero la protección real está en el servidor.
 - Contraseñas con bcrypt (10 rondas). Sesión en JWT dentro de cookie `httpOnly` (no accesible
   desde JavaScript). Guard global: toda ruta exige sesión salvo `login`/`logout`.
 - Límite de intentos de login por IP (`@nestjs/throttler`): 5 por minuto por defecto; el
@@ -347,7 +355,7 @@ aprovechó, qué se corrigió y cómo se verificó.
 
 - **Inicio** (spec): 2026-12-13 11:31 (UTC-05:00, Colombia)
 - **Mínimos completos y verificados**: 12:08 (≈ 37 min)
-- **Fin del desarrollo** (mejoras incluidas): 15:00 (≈ 3 h 29 min en total; límite del enunciado: 4 h + 1 h de retos)
+- **Fin del desarrollo** (mejoras incluidas): 15:11 (≈ 3 h 40 min en total; límite del enunciado: 4 h + 1 h de retos)
 - **Video demostrativo**: _(pendiente de grabar; añadir enlace)_
 - Detalle por commit: [`docs/bitacora-sesion.md`](docs/bitacora-sesion.md).
 - Lista de comprobación de los entregables obligatorios: [`docs/entregable-obligatorio.md`](docs/entregable-obligatorio.md).
@@ -361,7 +369,8 @@ de notificaciones independiente con 201/400, timeout de 5 s, registro de intento
 manual; migraciones, seed reproducible y reinicio de datos; pruebas unitarias, e2e de API y
 recorrido de interfaz en navegador real.
 
-**Extras implementados**: paginación en servidor (5/10/25 por página, en la URL junto a los
+**Extras implementados**: **roles** (administrador / usuario) con gestión de usuarios por el
+administrador; paginación en servidor (5/10/25 por página, en la URL junto a los
 filtros); historial de cambios (auditoría: quién creó, editó, eliminó, re-analizó o notificó,
 con valores antes/después, botón *Historial* en el listado y el detalle); menú con dos
 secciones y consulta de solo lectura de notificaciones (indicadores, filtro, paginación);

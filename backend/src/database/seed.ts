@@ -5,7 +5,7 @@ import { Usuario } from '../usuarios/usuario.entity';
 import { Solicitud } from '../solicitudes/solicitud.entity';
 import { AnalisisIa } from '../analisis/analisis.entity';
 import { HistorialSolicitud } from '../historial/historial.entity';
-import { Area, Estado, Prioridad } from '../common/catalogos';
+import { Area, Estado, Prioridad, Rol } from '../common/catalogos';
 import { SimuladoProvider } from '../analisis/providers/simulado.provider';
 import { validarAnalisis } from '../analisis/validar-analisis';
 
@@ -79,9 +79,16 @@ async function seed(): Promise<void> {
         m.create(Usuario, {
           email,
           nombre: 'Usuario Demo',
+          rol: Rol.Admin,
           passwordHash: await bcrypt.hash(password, 10),
         }),
       );
+      // Segundo usuario, sin permisos de administración, para demostrar los roles.
+      const emailOp = process.env.SEED_USUARIO_EMAIL;
+      const passOp = process.env.SEED_USUARIO_PASSWORD;
+      if (emailOp && passOp) {
+        await m.save(m.create(Usuario, { email: emailOp, nombre: 'Operador Demo', rol: Rol.Usuario, passwordHash: await bcrypt.hash(passOp, 10) }));
+      }
 
       for (const datos of SOLICITUDES) {
         const s = await m.save(m.create(Solicitud, { ...datos, creadoPorId: usuario.id }));
@@ -111,7 +118,7 @@ async function seed(): Promise<void> {
         );
       }
     });
-    console.log(`Seed completado: usuario ${email} y ${SOLICITUDES.length} solicitudes.`);
+    console.log(`Seed completado: admin ${email}${process.env.SEED_USUARIO_EMAIL ? `, usuario ${process.env.SEED_USUARIO_EMAIL}` : ''} y ${SOLICITUDES.length} solicitudes.`);
   } finally {
     await AppDataSource.destroy();
   }

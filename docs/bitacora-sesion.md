@@ -21,7 +21,8 @@ Las horas salen del historial de git (`git log --date=format:'%H:%M'`).
 | Fecha y hora en listados; docker-compose completo (reto) | 13:56 | 14:08 | 12 min |
 | Docker (BD inexistente) y servidor MCP (reto) | 14:08 | 14:27 | 19 min |
 | Evidencia MCP, verificación desde clon limpio y documentación final | 14:27 | 15:00 | 33 min |
-| **Total desde el spec** | **11:31** | **15:00** | **≈ 3 h 29 min** |
+| Roles y gestión de usuarios (extra) | 15:00 | 15:11 | 11 min |
+| **Total desde el spec** | **11:31** | **15:11** | **≈ 3 h 40 min** |
 
 Los mínimos quedaron completos y verificados a las 12:08 (≈ 37 min desde el spec), muy por debajo
 del límite de 4 h. Las mejoras posteriores (≈ 1 h) caben en la hora adicional para retos.
@@ -77,7 +78,8 @@ Pendiente del candidato: grabar el video demostrativo.
 | 14:27 | `e8a0a42` | Servidor MCP: `consultar_solicitudes_pendientes` (solo lectura, con control de acceso) |
 | 14:49 | `c807cb4` | Evidencia MCP desde Claude Code (registro, consulta y acceso denegado) |
 | 14:59 | — | Verificación desde un clon limpio de GitHub: instalación, BD desde cero, todas las suites, app completa e imágenes Docker |
-| 15:00 | — | Actualización final de bitácora, verificación y nota de cierre |
+| 15:00 | `97610db` | Actualización de bitácora, verificación y nota de cierre |
+| 15:11 | — | Roles admin/usuario y gestión de usuarios (migración, guard, pestaña Usuarios) |
 
 ## Decisiones relevantes
 
@@ -95,7 +97,7 @@ Pendiente del candidato: grabar el video demostrativo.
 | Suite | Resultado |
 |---|---|
 | Backend unitarias (`npm test`) | 50/50 |
-| Backend e2e (`npm run test:e2e`) | 57/57 |
+| Backend e2e (`npm run test:e2e`) | 69/69 |
 | Notificaciones (`npm test`) | 11/11 |
 | Frontend (`npm run build`) | compila sin errores |
 | MCP (`npm test`) | 9/9 |

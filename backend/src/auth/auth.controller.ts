@@ -13,7 +13,7 @@ import { UsuarioActual } from './usuario-actual.decorator';
 import type { UsuarioSesion } from './usuario-actual.decorator';
 
 const OCHO_HORAS_MS = 8 * 60 * 60 * 1000;
-const usuarioEjemplo = { usuario: { id: 'd427864c-31d8-43af-807e-2137fa9c2e7a', email: 'demo@sevilla.local', nombre: 'Usuario Demo' } };
+const usuarioEjemplo = { usuario: { id: 'd427864c-31d8-43af-807e-2137fa9c2e7a', email: 'demo@sevilla.local', nombre: 'Usuario Demo', rol: 'admin' } };
 
 @ApiTags('Autenticación')
 @Controller('auth')

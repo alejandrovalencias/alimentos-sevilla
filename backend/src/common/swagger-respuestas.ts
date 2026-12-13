@@ -16,6 +16,9 @@ export const Api400 = (message = 'Datos inválidos') =>
 export const Api401 = () =>
   ApiResponse({ status: 401, description: 'Sin sesión o sesión inválida', ...ejemploError(401, 'UNAUTHORIZED', 'Sesión no iniciada') });
 
+export const Api403 = () =>
+  ApiResponse({ status: 403, description: 'El rol del usuario no tiene permiso', ...ejemploError(403, 'FORBIDDEN', 'No tienes permiso para realizar esta acción') });
+
 export const Api404 = () =>
   ApiResponse({ status: 404, description: 'La solicitud no existe', ...ejemploError(404, 'NOT_FOUND', 'Solicitud no encontrada') });
 

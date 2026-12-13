@@ -46,7 +46,7 @@ Revisión punto por punto de la **sección 6 del enunciado** contra lo que conti
 | Cargar datos ficticios | ✅ | [README §2](../README.md#2-puesta-en-marcha-desde-cero) (`npm run seed`) |
 | Iniciar la aplicación | ✅ | [README §2](../README.md#2-puesta-en-marcha-desde-cero) (tres terminales) |
 | URL local | ✅ | [README §2](../README.md#2-puesta-en-marcha-desde-cero): http://localhost:5173 |
-| Acceso con el usuario de demostración | ✅ | [README §2](../README.md#2-puesta-en-marcha-desde-cero): `demo@sevilla.local` / `Demo1234!` y cómo cambiarlo |
+| Acceso con el usuario de demostración | ✅ | [README §2](../README.md#2-puesta-en-marcha-desde-cero): admin `demo@sevilla.local` / `Demo1234!` y usuario `operador@sevilla.local` / `Operador123` (roles), y cómo cambiarlos |
 | Cómo reiniciar los datos | ✅ | [README › Reiniciar los datos](../README.md#reiniciar-los-datos) (`npm run db:reset`) |
 | Iniciar y detener el servicio simulado | ✅ | [README › Iniciar y detener el servicio de notificaciones](../README.md#iniciar-y-detener-el-servicio-de-notificaciones) |
 | Puertos y configuración local | ✅ | [README (tabla inicial)](../README.md) y [§3](../README.md#3-variables-de-entorno-env): 5173, 3000, 4001, 5432 |

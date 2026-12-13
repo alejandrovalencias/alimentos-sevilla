@@ -25,7 +25,14 @@ export enum Categoria {
   ConsultaGeneral = 'Consulta general',
 }
 
+/** Roles de usuario: admin gestiona usuarios y puede eliminar solicitudes. */
+export enum Rol {
+  Admin = 'admin',
+  Usuario = 'usuario',
+}
+
 export const AREAS = Object.values(Area);
 export const ESTADOS = Object.values(Estado);
 export const PRIORIDADES = Object.values(Prioridad);
 export const CATEGORIAS = Object.values(Categoria);
+export const ROLES = Object.values(Rol);

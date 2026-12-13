@@ -6,10 +6,26 @@ export type Area = (typeof AREAS)[number];
 export type Estado = (typeof ESTADOS)[number];
 export type Prioridad = (typeof PRIORIDADES)[number];
 
+export const ROLES = ['admin', 'usuario'] as const;
+export type Rol = (typeof ROLES)[number];
+export const NOMBRE_ROL: Record<Rol, string> = { admin: 'Administrador', usuario: 'Usuario' };
+
 export interface Usuario {
   id: string;
   email: string;
   nombre: string;
+  rol: Rol;
+}
+
+export interface UsuarioListado extends Usuario {
+  createdAt: string;
+}
+
+export interface NuevoUsuario {
+  email: string;
+  nombre: string;
+  password: string;
+  rol: Rol;
 }
 
 export interface Analisis {

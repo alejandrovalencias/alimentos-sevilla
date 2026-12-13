@@ -6,6 +6,7 @@ import { Alert, Box, Button, CircularProgress, Paper, Typography } from '@mui/ma
 import { useCallback, useEffect, useState } from 'react';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
 import { mensajeError } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
 import { actualizarSolicitud, eliminarSolicitud, obtenerSolicitud, reanalizar } from '../api/solicitudes';
 import { AnalisisCard } from '../components/AnalisisCard';
 import { EstadoChip, PrioridadChip } from '../components/Chips';
@@ -18,6 +19,8 @@ const fechaHora = (iso: string) => new Date(iso).toLocaleString('es-CO');
 
 export function SolicitudDetallePage() {
   const { id } = useParams() as { id: string };
+  const { usuario } = useAuth();
+  const esAdmin = usuario?.rol === 'admin';
   const navigate = useNavigate();
   const [s, setS] = useState<SolicitudDetalle | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -134,9 +137,12 @@ export function SolicitudDetallePage() {
             <Button variant="outlined" startIcon={<HistoryIcon />} onClick={() => setVerHistorial(true)}>
               Historial
             </Button>
-            <Button color="error" variant="outlined" startIcon={<DeleteIcon />} onClick={() => setConfirmar(true)}>
-              Eliminar
-            </Button>
+            {/* Solo admin puede eliminar (el servidor también lo exige con 403). */}
+            {esAdmin && (
+              <Button color="error" variant="outlined" startIcon={<DeleteIcon />} onClick={() => setConfirmar(true)}>
+                Eliminar
+              </Button>
+            )}
           </Box>
         </Paper>
 

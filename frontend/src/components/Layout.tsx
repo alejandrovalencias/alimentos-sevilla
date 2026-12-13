@@ -2,6 +2,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import { AppBar, Box, Button, Container, IconButton, Tab, Tabs, Toolbar, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { marca } from '../theme';
+import { NOMBRE_ROL } from '../types';
 import { useAuth } from '../auth/AuthContext';
 import { Marca } from './Marca';
 
@@ -11,7 +12,8 @@ export function Layout() {
   const theme = useTheme();
   const movil = useMediaQuery(theme.breakpoints.down('sm'));
   const { pathname } = useLocation();
-  const seccion = pathname.startsWith('/notificaciones') ? '/notificaciones' : '/solicitudes';
+  const seccion = pathname.startsWith('/notificaciones') ? '/notificaciones' : pathname.startsWith('/usuarios') ? '/usuarios' : '/solicitudes';
+  const esAdmin = usuario?.rol === 'admin';
 
   const salir = async () => {
     await logout();
@@ -26,9 +28,16 @@ export function Layout() {
             <Marca alto={movil ? 32 : 40} conSubtitulo />
           </Box>
           {!movil && (
-            <Typography variant="body2" sx={{ opacity: 0.9, mr: 1 }}>
-              {usuario?.nombre}
-            </Typography>
+            <Box sx={{ textAlign: 'right', mr: 1, lineHeight: 1.2 }}>
+              <Typography variant="body2" sx={{ opacity: 0.95 }}>
+                {usuario?.nombre}
+              </Typography>
+              {usuario?.rol && (
+                <Typography variant="caption" sx={{ opacity: 0.75 }}>
+                  {NOMBRE_ROL[usuario.rol]}
+                </Typography>
+              )}
+            </Box>
           )}
           {movil ? (
             <Tooltip title="Cerrar sesión">
@@ -49,6 +58,7 @@ export function Layout() {
           <Tabs value={seccion} variant={movil ? 'fullWidth' : 'standard'} sx={{ minHeight: 48, '.MuiTab-root': { minHeight: 48, fontWeight: 600, textTransform: 'none', fontSize: '0.95rem' } }}>
             <Tab label="Solicitudes" value="/solicitudes" component={RouterLink} to="/solicitudes" />
             <Tab label="Notificaciones" value="/notificaciones" component={RouterLink} to="/notificaciones" />
+            {esAdmin && <Tab label="Usuarios" value="/usuarios" component={RouterLink} to="/usuarios" />}
           </Tabs>
         </Container>
       </Box>

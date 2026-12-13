@@ -17,8 +17,8 @@ export class AuthService {
     if (!u || !(await bcrypt.compare(password, u.passwordHash))) {
       throw new UnauthorizedException('Credenciales inválidas');
     }
-    const usuario = { id: u.id, email: u.email, nombre: u.nombre };
-    const token = await this.jwt.signAsync({ sub: u.id, email: u.email, nombre: u.nombre });
+    const usuario = { id: u.id, email: u.email, nombre: u.nombre, rol: u.rol };
+    const token = await this.jwt.signAsync({ sub: u.id, email: u.email, nombre: u.nombre, rol: u.rol });
     return { usuario, token };
   }
 }

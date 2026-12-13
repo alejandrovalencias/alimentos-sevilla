@@ -19,4 +19,17 @@ export class UsuariosRepository {
   findById(id: string): Promise<Usuario | null> {
     return this.repo.findOne({ where: { id } });
   }
+
+  async existeEmail(email: string): Promise<boolean> {
+    return (await this.repo.createQueryBuilder('u').where('LOWER(u.email) = LOWER(:email)', { email }).getCount()) > 0;
+  }
+
+  crear(datos: Pick<Usuario, 'email' | 'nombre' | 'passwordHash' | 'rol'>): Promise<Usuario> {
+    return this.repo.save(this.repo.create(datos));
+  }
+
+  /** Todos los usuarios (sin hash: la columna tiene select: false), por nombre. */
+  listar(): Promise<Usuario[]> {
+    return this.repo.find({ order: { nombre: 'ASC' } });
+  }
 }
