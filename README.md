@@ -89,6 +89,7 @@ completo: `docker compose down -v`.
 | `AI_MODE` | Proveedor de análisis (`simulado` por defecto) | `simulado` |
 | `NOTIF_HOST`, `NOTIF_PORT` | Dónde escucha el servicio de notificaciones | `127.0.0.1`, `4001` |
 | `SEED_DEMO_EMAIL`, `SEED_DEMO_PASSWORD` | Usuario ficticio creado por el seed | `demo@sevilla.local`, `Demo1234!` |
+| `LOGIN_MAX_INTENTOS`, `LOGIN_VENTANA_SEG` | Límite de intentos de login por IP | `5`, `60` |
 
 `.env` está en `.gitignore`; solo se versiona `.env.example`.
 
@@ -141,7 +142,7 @@ salvo `login`/`logout` exigen la cookie de sesión `access_token` (JWT, httpOnly
 
 | Método | Ruta | Éxito | Errores principales |
 |---|---|---|---|
-| POST | `/auth/login` | 200 `{usuario}` + cookie | 400 datos inválidos, 401 `Credenciales inválidas` |
+| POST | `/auth/login` | 200 `{usuario}` + cookie | 400 datos inválidos, 401 `Credenciales inválidas`, 429 demasiados intentos |
 | POST | `/auth/logout` | 204 (borra cookie) | — |
 | GET | `/auth/me` | 200 `{usuario}` | 401 |
 | GET | `/solicitudes?estado=&prioridad=&area=` | 200 lista (más recientes primero) | 400 filtro fuera de catálogo, 401 |
@@ -218,6 +219,8 @@ Checklist manual con pasos y resultados: [`docs/verificacion.md`](docs/verificac
 - Secretos solo en `.env` (ignorado); `.env.example` con valores locales ficticios.
 - Contraseñas con bcrypt (10 rondas). Sesión en JWT dentro de cookie `httpOnly` (no accesible
   desde JavaScript). Guard global: toda ruta exige sesión salvo `login`/`logout`.
+- Límite de intentos de login por IP (`@nestjs/throttler`): 5 por minuto por defecto; el
+  sexto responde 429 "Demasiados intentos…".
 - `ValidationPipe` con `whitelist` + `forbidNonWhitelisted`; TypeORM con parámetros
   (sin SQL concatenado); `helmet` activado.
 - Filtro global de excepciones: nunca devuelve trazas; los errores no controlados se registran

@@ -5,6 +5,8 @@ import { AppModule } from '../src/app.module';
 import { configurarApp } from '../src/app.setup';
 import { loadEnv } from '../src/config/load-env';
 
+// Las suites hacen muchos logins seguidos: límite alto salvo que una prueba fije otro.
+process.env.LOGIN_MAX_INTENTOS = '1000';
 loadEnv();
 
 export const DEMO = {
