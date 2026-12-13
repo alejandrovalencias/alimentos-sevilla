@@ -356,8 +356,9 @@ aprovechó, qué se corrigió y cómo se verificó.
 
 - **Inicio** (spec): 2026-12-13 11:31 (UTC-05:00, Colombia)
 - **Mínimos completos y verificados**: 12:08 (≈ 37 min)
-- **Fin del desarrollo** (mejoras incluidas): 15:21 (≈ 3 h 50 min en total; límite del enunciado: 4 h + 1 h de retos)
-- **Video demostrativo**: _(pendiente de grabar; añadir enlace)_
+- **Fin** (desarrollo, documentación y video): 15:55 (≈ 4 h 24 min en total; límite del enunciado: 4 h + 1 h de retos)
+- **Video demostrativo** (≤ 5 min, grabado a las 15:43): [https://drive.google.com/file/d/1i5bLMfMlAjrg0fqK4zcv0nyT5g1bO72o/view?usp=sharing](https://drive.google.com/file/d/1i5bLMfMlAjrg0fqK4zcv0nyT5g1bO72o/view?usp=sharing)
+- **Versión entregada:** último commit de la rama `main` (el hash se indica en el mensaje de entrega).
 - Detalle por commit: [`docs/bitacora-sesion.md`](docs/bitacora-sesion.md).
 - Lista de comprobación de los entregables obligatorios: [`docs/entregable-obligatorio.md`](docs/entregable-obligatorio.md).
 

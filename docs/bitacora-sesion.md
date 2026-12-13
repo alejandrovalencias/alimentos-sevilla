@@ -23,11 +23,12 @@ Las horas salen del historial de git (`git log --date=format:'%H:%M'`).
 | Evidencia MCP, verificación desde clon limpio y documentación final | 14:27 | 15:00 | 33 min |
 | Roles y gestión de usuarios (extra) | 15:00 | 15:11 | 11 min |
 | Cambio de contraseña por el admin | 15:11 | 15:21 | 10 min |
-| **Total desde el spec** | **11:31** | **15:21** | **≈ 3 h 50 min** |
+| Revisión de contenedores, video y cierre | 15:21 | 15:55 | 34 min |
+| **Total desde el spec** | **11:31** | **15:55** | **≈ 4 h 24 min** |
 
 Los mínimos quedaron completos y verificados a las 12:08 (≈ 37 min desde el spec), muy por debajo
 del límite de 4 h. Las mejoras posteriores (≈ 1 h) caben en la hora adicional para retos.
-Pendiente del candidato: grabar el video demostrativo.
+Video demostrativo grabado a las 15:43: https://drive.google.com/file/d/1i5bLMfMlAjrg0fqK4zcv0nyT5g1bO72o/view?usp=sharing
 
 ## Línea de tiempo
 
@@ -81,7 +82,9 @@ Pendiente del candidato: grabar el video demostrativo.
 | 14:59 | — | Verificación desde un clon limpio de GitHub: instalación, BD desde cero, todas las suites, app completa e imágenes Docker |
 | 15:00 | `97610db` | Actualización de bitácora, verificación y nota de cierre |
 | 15:11 | `fdd2433` | Roles admin/usuario y gestión de usuarios (migración, guard, pestaña Usuarios) |
-| 15:21 | — | El admin puede cambiar la contraseña de cualquier usuario |
+| 15:21 | `4eede08` | El admin puede cambiar la contraseña de cualquier usuario |
+| 15:43 | — | Grabación del video demostrativo (contenedores Docker) |
+| 15:55 | — | Enlace del video y cierre de la entrega |
 
 ## Decisiones relevantes
 

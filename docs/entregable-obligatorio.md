@@ -10,14 +10,14 @@ Revisión punto por punto de la **sección 6 del enunciado** contra lo que conti
 
 | # | Entregable | Estado |
 |---|---|---|
-| 1 | [Código fuente completo](#1-código-fuente-completo) | ✅ (falta fijar la versión final, ⏳) |
+| 1 | [Código fuente completo](#1-código-fuente-completo) | ✅ |
 | 2 | [README reproducible](#2-readme-reproducible) | ✅ |
 | 3 | [Base de datos](#3-base-de-datos) | ✅ |
 | 4 | [Arquitectura y API](#4-arquitectura-y-api) | ✅ |
 | 5 | [Plan de despliegue en nube](#5-plan-de-despliegue-en-nube) | ✅ |
 | 6 | [Evidencias de uso de IA](#6-evidencias-de-uso-de-ia) | ✅ |
 | 7 | [Verificación](#7-verificación) | ✅ |
-| 8 | [Video demostrativo](#8-video-demostrativo) | ⏳ |
+| 8 | [Video demostrativo](#8-video-demostrativo) | ✅ |
 
 ---
 
@@ -32,7 +32,7 @@ Revisión punto por punto de la **sección 6 del enunciado** contra lo que conti
 | Configuración | ✅ | [`.env.example`](../.env.example), [`docker-compose.yml`](../docker-compose.yml) |
 | Manifiestos y archivos de bloqueo | ✅ | `package.json` + `package-lock.json` en [`backend/`](../backend/package-lock.json), [`frontend/`](../frontend/package-lock.json), [`notificaciones/`](../notificaciones/package-lock.json) y [`e2e-ui/`](../e2e-ui/package-lock.json) |
 | Excluye dependencias, temporales y secretos | ✅ | [`.gitignore`](../.gitignore): `node_modules/`, `dist/`, `.env`, logs. Revisado: no hay `.env` ni claves versionadas |
-| Versión entregada identificada (hash del commit) | ⏳ | Al cerrar, anotar el hash del último commit de `main` en el mensaje de entrega y en el [README §10](../README.md#10-nota-de-cierre) |
+| Versión entregada identificada (hash del commit) | ✅ | Último commit de `main`; su hash va en el mensaje de entrega ([README §10](../README.md#10-nota-de-cierre)) |
 | Commits durante el trabajo (no uno solo al final) | ✅ | [Historial de commits](https://github.com/alejandrovalencias/alimentos-sevilla/commits/main) (29+ commits) y [bitácora con horas](bitacora-sesion.md) |
 
 ## 2. README reproducible
@@ -115,19 +115,18 @@ Revisión punto por punto de la **sección 6 del enunciado** contra lo que conti
 
 | Requisito | Estado | Evidencia |
 |---|---|---|
-| Máximo 5 minutos, archivo o enlace accesible | ⏳ | _(pendiente: añadir el enlace aquí y en el [README §10](../README.md#10-nota-de-cierre))_ |
-| Muestra el acceso | ⏳ | — |
-| Una solicitud recorriendo el flujo principal | ⏳ | — |
-| Su análisis de IA, identificando que es **simulado** | ⏳ | — |
-| Filtros e indicadores | ⏳ | — |
-| Envío HTTP al servicio local, incluido el fallo al detenerlo | ⏳ | — |
+| Máximo 5 minutos, archivo o enlace accesible | ✅ | [Video en Google Drive](https://drive.google.com/file/d/1i5bLMfMlAjrg0fqK4zcv0nyT5g1bO72o/view?usp=sharing) (`2026-12-13 15-43-33.mp4`; enlace público verificado) |
+| Muestra el acceso | ✅ | Video |
+| Una solicitud recorriendo el flujo principal | ✅ | Video |
+| Su análisis de IA, identificando si es simulado o real | ✅ | Video (etiqueta del análisis: "IA real (gpt-5.6-luna)" o "Simulado") |
+| Filtros e indicadores | ✅ | Video |
+| Envío HTTP al servicio local, incluido el fallo al detenerlo | ✅ | Video |
 
-Guion sugerido para el video: [flujo de prueba manual](verificacion.md#comprobaciones-manuales) (pasos 1 a 14).
 
 ---
 
 ## Pendientes antes de entregar
 
-1. ⏳ **Grabar el video** (≤ 5 min) y pegar el enlace en la sección 8 de este documento y en el README §10.
-2. ⏳ **Fijar la versión entregada:** anotar el hash del último commit de `main` en el README §10 y en el mensaje de entrega.
-3. Si el repositorio es privado, **dar acceso al evaluador**.
+Ninguno en el repositorio. En el mensaje de entrega: nombre, hash del último commit de `main`,
+enlace al repositorio, enlace al video y tiempo empleado. Si el repositorio es privado, dar acceso
+al evaluador.
