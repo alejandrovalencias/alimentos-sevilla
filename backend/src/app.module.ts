@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { resolve } from 'path';
 import { dbOptions } from './config/db-options';
 import { AuthModule } from './auth/auth.module';
+import { SolicitudesModule } from './solicitudes/solicitudes.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { AuthModule } from './auth/auth.module';
       useFactory: () => ({ ...dbOptions(), migrations: [] }),
     }),
     AuthModule,
+    SolicitudesModule,
   ],
 })
 export class AppModule {}

@@ -1,0 +1,16 @@
+import { IsIn, IsOptional } from 'class-validator';
+import { Area, AREAS, Estado, ESTADOS, Prioridad, PRIORIDADES } from '../../common/catalogos';
+
+export class FiltrosSolicitudDto {
+  @IsOptional()
+  @IsIn(ESTADOS, { message: `El estado debe ser uno de: ${ESTADOS.join(', ')}` })
+  estado?: Estado;
+
+  @IsOptional()
+  @IsIn(PRIORIDADES, { message: `La prioridad debe ser una de: ${PRIORIDADES.join(', ')}` })
+  prioridad?: Prioridad;
+
+  @IsOptional()
+  @IsIn(AREAS, { message: `El área debe ser una de: ${AREAS.join(', ')}` })
+  area?: Area;
+}
