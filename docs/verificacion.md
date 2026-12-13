@@ -7,7 +7,7 @@ Requisitos: `docker compose up -d postgres`, migraciones y seed aplicados.
 | Comando | Cubre | Resultado (2026-12-13) |
 |---|---|---|
 | `cd backend && npm test` | Análisis simulado (reglas, tildes, determinismo, HTML), validador de análisis (estructura, catálogos, longitudes), cliente de notificaciones contra servidores HTTP reales (201, cuerpo malformado, 200≠201, id > 40 caracteres, 400, servicio detenido, timeout), servicio de notificaciones (registro `enviada`/`fallida` y código HTTP por tipo de fallo) | 31/31 ✔ |
-| `cd backend && npm run test:e2e` | Login/logout/me, cookie httpOnly, 401 sin sesión o con cookie manipulada, CRUD completo, filtros, indicadores, validación (espacios, longitudes, catálogo, campos no permitidos), id no uuid → 400, inexistente → 404, HTML guardado literal, PATCH con null → 400, PATCH sin cambios no altera updatedAt, JSON malformado y campos no permitidos con mensaje en español, límite de intentos de login (429) | 29/29 ✔ |
+| `cd backend && npm run test:e2e` | Login/logout/me, cookie httpOnly, 401 sin sesión o con cookie manipulada, CRUD completo, filtros, indicadores, validación (espacios, longitudes, catálogo, campos no permitidos), id no uuid → 400, inexistente → 404, HTML guardado literal, PATCH con null → 400, PATCH sin cambios no altera updatedAt, JSON malformado y campos no permitidos con mensaje en español, límite de intentos de login (429), paginación (tamaño por defecto, páginas consecutivas, total con filtros, página fuera de rango, valores inválidos → 400) | 39/39 ✔ |
 | `cd notificaciones && npm test` | Contrato: 201 con ids incrementales, 400 `datos_invalidos` por cada campo, JSON malformado, cuerpo no JSON | 11/11 ✔ |
 
 ## Recorrido de interfaz en navegador real (Playwright + Chromium)

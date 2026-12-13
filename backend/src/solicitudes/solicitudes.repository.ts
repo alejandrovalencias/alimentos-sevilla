@@ -9,15 +9,19 @@ import { Solicitud } from './solicitud.entity';
 export class SolicitudesRepository {
   constructor(@InjectRepository(Solicitud) private readonly repo: Repository<Solicitud>) {}
 
-  listar(filtros: FiltrosSolicitudDto): Promise<Solicitud[]> {
+  /** Página de solicitudes filtradas (más recientes primero) y el total que cumple los filtros. */
+  listar(filtros: FiltrosSolicitudDto): Promise<[Solicitud[], number]> {
     const q = this.repo
       .createQueryBuilder('s')
       .leftJoinAndSelect('s.creadoPor', 'u')
-      .orderBy('s.createdAt', 'DESC');
+      .orderBy('s.createdAt', 'DESC')
+      .addOrderBy('s.codigo', 'DESC')
+      .skip((filtros.pagina - 1) * filtros.porPagina)
+      .take(filtros.porPagina);
     if (filtros.estado) q.andWhere('s.estado = :estado', { estado: filtros.estado });
     if (filtros.prioridad) q.andWhere('s.prioridad = :prioridad', { prioridad: filtros.prioridad });
     if (filtros.area) q.andWhere('s.area = :area', { area: filtros.area });
-    return q.getMany();
+    return q.getManyAndCount();
   }
 
   async contarIndicadores(): Promise<{ total: number; pendientes: number }> {

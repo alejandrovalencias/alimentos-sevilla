@@ -1,8 +1,8 @@
-import type { Analisis, DatosSolicitud, Filtros, Solicitud, SolicitudDetalle } from '../types';
+import type { Analisis, DatosSolicitud, Filtros, Pagina, Solicitud, SolicitudDetalle } from '../types';
 import { api } from './client';
 
-export async function listarSolicitudes(filtros: Filtros): Promise<Solicitud[]> {
-  return (await api.get<Solicitud[]>('/solicitudes', { params: filtros })).data;
+export async function listarSolicitudes(filtros: Filtros, pagina: number, porPagina: number): Promise<Pagina<Solicitud>> {
+  return (await api.get<Pagina<Solicitud>>('/solicitudes', { params: { ...filtros, pagina, porPagina } })).data;
 }
 
 export async function obtenerIndicadores(): Promise<{ total: number; pendientes: number }> {

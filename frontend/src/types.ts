@@ -50,6 +50,13 @@ export interface SolicitudDetalle extends Solicitud {
   notificaciones: Notificacion[];
 }
 
+export interface Pagina<T> {
+  items: T[];
+  total: number;
+  pagina: number;
+  porPagina: number;
+}
+
 export interface Filtros {
   estado?: Estado;
   prioridad?: Prioridad;

@@ -77,8 +77,51 @@ describe('Solicitudes (e2e)', () => {
   it('filtra por área y estado', async () => {
     const r = await http().get('/api/solicitudes?area=Finanzas&estado=Pendiente').set('Cookie', cookie);
     expect(r.status).toBe(200);
-    expect(r.body.length).toBeGreaterThan(0);
-    for (const s of r.body) expect(s).toMatchObject({ area: 'Finanzas', estado: 'Pendiente' });
+    expect(r.body.items.length).toBeGreaterThan(0);
+    expect(r.body.total).toBe(r.body.items.length);
+    for (const s of r.body.items) expect(s).toMatchObject({ area: 'Finanzas', estado: 'Pendiente' });
+  });
+
+  describe('paginación', () => {
+    it('por defecto: página 1, 10 por página, con total', async () => {
+      const r = await http().get('/api/solicitudes').set('Cookie', cookie);
+      expect(r.status).toBe(200);
+      expect(r.body).toMatchObject({ pagina: 1, porPagina: 10 });
+      expect(r.body.total).toBeGreaterThanOrEqual(6);
+      expect(r.body.items.length).toBe(Math.min(10, r.body.total));
+    });
+
+    it('páginas distintas devuelven solicitudes distintas en orden', async () => {
+      const todas = (await http().get('/api/solicitudes?porPagina=100').set('Cookie', cookie)).body.items.map(
+        (s: { id: string }) => s.id,
+      );
+      const p1 = await http().get('/api/solicitudes?pagina=1&porPagina=2').set('Cookie', cookie);
+      const p2 = await http().get('/api/solicitudes?pagina=2&porPagina=2').set('Cookie', cookie);
+      expect(p1.body.items.map((s: { id: string }) => s.id)).toEqual(todas.slice(0, 2));
+      expect(p2.body.items.map((s: { id: string }) => s.id)).toEqual(todas.slice(2, 4));
+      expect(p2.body).toMatchObject({ pagina: 2, porPagina: 2, total: todas.length });
+    });
+
+    it('la paginación respeta los filtros en el total', async () => {
+      const r = await http().get('/api/solicitudes?area=Finanzas&porPagina=1').set('Cookie', cookie);
+      expect(r.body.items.length).toBe(1);
+      expect(r.body.total).toBeGreaterThanOrEqual(2);
+    });
+
+    it('página fuera de rango → lista vacía con el total real', async () => {
+      const r = await http().get('/api/solicitudes?pagina=999').set('Cookie', cookie);
+      expect(r.status).toBe(200);
+      expect(r.body.items).toEqual([]);
+      expect(r.body.total).toBeGreaterThan(0);
+    });
+
+    it.each([['pagina=0'], ['pagina=-1'], ['pagina=abc'], ['porPagina=0'], ['porPagina=101'], ['pagina=1.5']])(
+      '%s → 400',
+      async (q) => {
+        const r = await http().get(`/api/solicitudes?${q}`).set('Cookie', cookie);
+        expect(r.status).toBe(400);
+      },
+    );
   });
 
   it('indicadores → total y pendientes', async () => {

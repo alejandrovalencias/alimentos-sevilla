@@ -22,6 +22,13 @@ export interface SolicitudRespuesta {
   updatedAt: Date;
 }
 
+export interface PaginaSolicitudes {
+  items: SolicitudRespuesta[];
+  total: number;
+  pagina: number;
+  porPagina: number;
+}
+
 export interface SolicitudDetalle extends SolicitudRespuesta {
   analisis: AnalisisIa | null;
   notificaciones: Notificacion[];
@@ -51,8 +58,9 @@ export class SolicitudesService {
     private readonly analisis: AnalisisService,
   ) {}
 
-  async listar(filtros: FiltrosSolicitudDto): Promise<SolicitudRespuesta[]> {
-    return (await this.repo.listar(filtros)).map(aRespuesta);
+  async listar(filtros: FiltrosSolicitudDto): Promise<PaginaSolicitudes> {
+    const [filas, total] = await this.repo.listar(filtros);
+    return { items: filas.map(aRespuesta), total, pagina: filtros.pagina, porPagina: filtros.porPagina };
   }
 
   indicadores(): Promise<{ total: number; pendientes: number }> {

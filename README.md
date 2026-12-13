@@ -149,7 +149,7 @@ salvo `login`/`logout` exigen la cookie de sesión `access_token` (JWT, httpOnly
 | POST | `/auth/login` | 200 `{usuario}` + cookie | 400 datos inválidos, 401 `Credenciales inválidas`, 429 demasiados intentos |
 | POST | `/auth/logout` | 204 (borra cookie) | — |
 | GET | `/auth/me` | 200 `{usuario}` | 401 |
-| GET | `/solicitudes?estado=&prioridad=&area=` | 200 lista (más recientes primero) | 400 filtro fuera de catálogo, 401 |
+| GET | `/solicitudes?estado=&prioridad=&area=&pagina=1&porPagina=10` | 200 `{items, total, pagina, porPagina}` (más recientes primero) | 400 filtro fuera de catálogo o paginación inválida, 401 |
 | GET | `/solicitudes/indicadores` | 200 `{total, pendientes}` | 401 |
 | GET | `/solicitudes/:id` | 200 solicitud + `analisis` + `notificaciones` | 400 id no uuid, 401, 404 |
 | POST | `/solicitudes` | 201 solicitud + análisis | 400 validación, 401 |
@@ -160,6 +160,8 @@ salvo `login`/`logout` exigen la cookie de sesión `access_token` (JWT, httpOnly
 
 Validación (servidor): `titulo` 3–120 y `descripcion` 10–2000 caracteres (se recortan
 espacios), `area`/`prioridad`/`estado` dentro del catálogo, campos no permitidos → 400.
+Paginación en servidor: `pagina` ≥ 1 (por defecto 1) y `porPagina` 1–100 (por defecto 10); el
+`total` respeta los filtros y una página fuera de rango devuelve `items: []`.
 
 Ejemplos:
 
@@ -268,7 +270,7 @@ aprovechó, qué se corrigió y cómo se verificó.
 - **Tiempo real invertido**: _(completar)_
 - **Funcionalidades completas**: login/logout con sesión protegida en servidor; CRUD de
   solicitudes con confirmación al eliminar; filtros por estado, prioridad y área; indicadores
-  total/pendientes; estados de carga, error y lista vacía; interfaz responsive (tabla en
+  total/pendientes; paginación en servidor (5/10/25 por página, en la URL junto a los filtros); estados de carga, error y lista vacía; interfaz responsive (tabla en
   escritorio, tarjetas en móvil); análisis IA simulado validado, guardado, visible en el detalle
   con etiqueta "Simulado", re-analizar y aplicar sugerencia con confirmación explícita; servicio
   de notificaciones independiente con 201/400, timeout de 5 s, registro de intentos y
