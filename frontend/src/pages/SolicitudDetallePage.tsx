@@ -102,9 +102,14 @@ export function SolicitudDetallePage() {
 
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '3fr 2fr' }, alignItems: 'start' }}>
         <Paper sx={{ p: { xs: 2, sm: 3 } }}>
-          <Typography variant="caption" color="text.secondary">
-            {s.codigo} · {s.area}
-          </Typography>
+          <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'baseline' }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, color: 'primary.main' }}>
+              {s.codigo}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {s.area}
+            </Typography>
+          </Box>
           <Typography variant="h5" component="h1" sx={{ fontWeight: 700, wordBreak: 'break-word', mb: 1 }}>
             {s.titulo}
           </Typography>
@@ -114,10 +119,10 @@ export function SolicitudDetallePage() {
           </Box>
           <Typography sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', mb: 2 }}>{s.descripcion}</Typography>
           <Typography variant="body2" color="text.secondary">
-            Creada por {s.creadoPor?.nombre ?? '—'} · {fechaHora(s.createdAt)}
+            Creada por {s.creadoPor?.nombre ?? '—'} el {fechaHora(s.createdAt)}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Última actualización · {fechaHora(s.updatedAt)}
+            Última actualización: {fechaHora(s.updatedAt)}
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, mt: 2, flexWrap: 'wrap' }}>
             <Button component={RouterLink} to={`/solicitudes/${s.id}/editar`} variant="outlined" startIcon={<EditIcon />}>

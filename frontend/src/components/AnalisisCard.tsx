@@ -61,7 +61,7 @@ export function AnalisisCard({ analisis, solicitud, ocupado, onAplicar, onReanal
       <Box sx={{ display: 'flex', gap: 1, mt: 2, flexWrap: 'wrap' }}>
         {difiere && (
           <Button variant="contained" color="secondary" onClick={onAplicar} disabled={ocupado}>
-            Aplicar sugerencia ({analisis!.area} · {analisis!.prioridad})
+            Aplicar sugerencia: {analisis!.area}, {analisis!.prioridad}
           </Button>
         )}
         <Button variant="outlined" onClick={onReanalizar} disabled={ocupado} startIcon={ocupado ? <CircularProgress size={16} /> : undefined}>

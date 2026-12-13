@@ -18,9 +18,14 @@ export function SolicitudesLista({ solicitudes }: { solicitudes: Solicitud[] }) 
           <Card key={s.id} variant="outlined">
             <CardActionArea onClick={() => abrir(s.id)}>
               <CardContent>
-                <Typography variant="caption" color="text.secondary">
-                  {s.codigo} · {s.area}
-                </Typography>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+                  <Typography variant="caption" sx={{ fontWeight: 600, color: 'primary.main' }}>
+                    {s.codigo}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {s.area}
+                  </Typography>
+                </Box>
                 <Typography variant="subtitle1" sx={{ fontWeight: 600, wordBreak: 'break-word' }}>
                   {s.titulo}
                 </Typography>
@@ -55,7 +60,7 @@ export function SolicitudesLista({ solicitudes }: { solicitudes: Solicitud[] }) 
         <TableBody>
           {solicitudes.map((s) => (
             <TableRow key={s.id} hover onClick={() => abrir(s.id)} sx={{ cursor: 'pointer' }}>
-              <TableCell sx={{ whiteSpace: 'nowrap' }}>{s.codigo}</TableCell>
+              <TableCell sx={{ whiteSpace: 'nowrap', fontWeight: 600, color: 'primary.main' }}>{s.codigo}</TableCell>
               <TableCell sx={{ maxWidth: 360, wordBreak: 'break-word' }}>{s.titulo}</TableCell>
               <TableCell>{s.area}</TableCell>
               <TableCell>

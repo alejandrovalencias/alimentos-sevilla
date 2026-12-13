@@ -1,4 +1,4 @@
-# Sistema inteligente de gestión de solicitudes
+# Alimentos Sevilla — Sistema inteligente de gestión de solicitudes
 
 Aplicación web para registrar y gestionar solicitudes internas con **análisis de IA simulado**
 (reglas locales deterministas) y envío HTTP a un **servicio de notificaciones independiente**.
