@@ -16,6 +16,7 @@ independiente**. Todo debe funcionar **en local, sin cuentas ni claves externas*
 | `frontend/` | React 19 + Vite + MUI + React Router + react-hook-form + axios. Proxy `/api` → 3000 | 5173 |
 | `notificaciones/` | Express 5: sistema externo simulado (`POST /notificaciones`) | 4001 |
 | `e2e-ui/` | Recorrido de interfaz con Playwright (navegador real) | — |
+| `mcp/` | Servidor MCP (stdio): herramienta `consultar_solicitudes_pendientes`, solo lectura | — |
 | `docs/` | Verificación, evidencias de IA, peticiones HTTP, diseño y plan (`docs/superpowers/`) | — |
 
 Docker: `docker-compose.yml` + `Dockerfile` en backend, frontend (nginx con proxy `/api`) y
@@ -45,6 +46,8 @@ npm run build              # tsc -b + build (sirve de chequeo de tipos)
 # Notificaciones (desde notificaciones/)
 npm start                  # 127.0.0.1:4001
 npm test
+
+# MCP (desde mcp/): npm test · npm run invocar · npm start (stdio)
 
 # Todo con Docker (desde la raíz): app en http://localhost:8080
 docker compose up -d --build

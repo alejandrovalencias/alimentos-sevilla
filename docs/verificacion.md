@@ -75,6 +75,13 @@ Caso de timeout (servicio que acepta la conexión pero no responde): cubierto po
 Nota: con el contenedor detenido, la resolución DNS de Docker puede tardar; según el momento la API
 responde 503 ("no está disponible") o 504 ("no respondió en 5 segundos"), siempre en ≤ 5 s.
 
+## Servidor MCP
+
+| Comando | Resultado (2026-12-13) |
+|---|---|
+| `cd mcp && npm test` | 9/9 ✔ (acceso a datos y servidor real por stdio con el cliente oficial del SDK) |
+| `cd mcp && npm run invocar` | ✔ lista 1 herramienta y devuelve las pendientes; con `MCP_PASSWORD` incorrecta → "Acceso denegado" ([evidencia](mcp.md#evidencia-de-invocación)) |
+
 ## Prueba opcional con IA real (OpenAI)
 
 Identificada aparte, porque no forma parte del flujo obligatorio. Requiere `AI_MODE=openai` y

@@ -119,6 +119,7 @@ completo: `docker compose down -v`.
 | `NOTIF_HOST`, `NOTIF_PORT` | Dónde escucha el servicio de notificaciones | `127.0.0.1`, `4001` |
 | `SEED_DEMO_EMAIL`, `SEED_DEMO_PASSWORD` | Usuario ficticio creado por el seed | `demo@sevilla.local`, `Demo1234!` |
 | `LOGIN_MAX_INTENTOS`, `LOGIN_VENTANA_SEG` | Límite de intentos de login por IP | `5`, `60` |
+| `MCP_EMAIL`, `MCP_PASSWORD` | Usuario de la app con el que se autentica el servidor MCP | `demo@sevilla.local`, `Demo1234!` |
 
 `.env` está en `.gitignore`; solo se versiona `.env.example`.
 
@@ -261,6 +262,17 @@ Content-Type: application/json
   "message": "El servicio de notificaciones no está disponible. Intenta de nuevo." }
 ```
 
+### 5.1 Servidor MCP
+
+Servidor de Model Context Protocol (stdio) con una sola herramienta de solo lectura,
+`consultar_solicitudes_pendientes`, sobre la misma base de datos y con control de acceso (credenciales
+de un usuario de la app + conexión de solo lectura). Inicio, configuración de Claude Code / Claude
+Desktop, pruebas y evidencia de invocación: [`docs/mcp.md`](docs/mcp.md).
+
+```bash
+cd mcp && npm ci && npm test && npm run invocar
+```
+
 ### Servicio de notificaciones (contrato)
 
 | Método | Ruta | Respuesta |
@@ -335,7 +347,7 @@ aprovechó, qué se corrigió y cómo se verificó.
 
 - **Inicio** (spec): 2026-12-13 11:31 (UTC-05:00, Colombia)
 - **Mínimos completos y verificados**: 12:08 (≈ 37 min)
-- **Fin del desarrollo** (mejoras incluidas): 14:08 (≈ 2 h 37 min en total)
+- **Fin del desarrollo** (mejoras incluidas): 14:27 (≈ 2 h 56 min en total)
 - **Video demostrativo**: _(pendiente de grabar; añadir enlace)_
 - Detalle por commit: [`docs/bitacora-sesion.md`](docs/bitacora-sesion.md).
 - Lista de comprobación de los entregables obligatorios: [`docs/entregable-obligatorio.md`](docs/entregable-obligatorio.md).
@@ -355,7 +367,8 @@ con valores antes/después, botón *Historial* en el listado y el detalle); men�
 secciones y consulta de solo lectura de notificaciones (indicadores, filtro, paginación);
 límite de intentos de login (429); documentación Swagger/OpenAPI en `/api/docs`; modelo real
 de IA opcional con OpenAI (`gpt-5.6-luna`) y respaldo simulado ([§4.1](#41-modelo-real-de-ia-opcional));
-docker-compose completo con un solo comando ([Opción B](#opción-b-todo-con-docker-un-solo-comando)); contador de caracteres en el formulario; identidad visual
+docker-compose completo con un solo comando ([Opción B](#opción-b-todo-con-docker-un-solo-comando));
+servidor MCP con la herramienta `consultar_solicitudes_pendientes` ([§5.1](#51-servidor-mcp)); contador de caracteres en el formulario; identidad visual
 de Alimentos Sevilla.
 
 **Limitaciones conocidas**: el contador `NOT-xxx` es en memoria (se reinicia con el servicio);
@@ -363,7 +376,7 @@ las pruebas e2e usan la base local de desarrollo (crean y borran sus propios dat
 ejecutan en serie); un solo rol; `migration:generate` muestra diferencias cosméticas de
 nombres de constraints porque las migraciones se escribieron a mano.
 
-**Pendientes / retos opcionales**: servidor MCP.
+**Pendientes / retos opcionales**: ninguno (los tres retos están implementados).
 
 **Código reutilizado**: plantillas oficiales de `@nestjs/cli@11` (`nest new`) y `create-vite`
 (`react-ts`); sin otro código previo.
