@@ -72,16 +72,22 @@ Con el proxy de Vite el navegador habla con un solo origen → cookie de sesión
 
 ### 6.2 Modelo de datos (Postgres)
 
-- **usuarios**: `id` uuid PK, `email` único, `nombre`, `password_hash` (bcrypt), `created_at`.
+**Todas las tablas** llevan `createdAt` y `updatedAt` (requisito del candidato): en las
+entidades TypeORM `@CreateDateColumn() createdAt` y `@UpdateDateColumn() updatedAt`
+(`timestamptz`, los gestiona TypeORM), en BD columnas `created_at` / `updated_at`.
+
+- **usuarios**: `id` uuid PK, `email` único, `nombre`, `password_hash` (bcrypt),
+  `createdAt`, `updatedAt`.
 - **solicitudes**: `id` uuid PK, `codigo` único `SOL-001` (secuencia Postgres creada en la
   migración), `titulo` (3–120), `descripcion` (10–2000), `area`, `estado` (default
-  `Pendiente`), `prioridad`, `creado_por_id` FK→usuarios, `created_at`, `updated_at`.
+  `Pendiente`), `prioridad`, `creado_por_id` FK→usuarios, `createdAt`, `updatedAt`.
 - **analisis_ia**: `id` uuid PK, `solicitud_id` FK→solicitudes (1:N, ON DELETE CASCADE; se
   muestra el más reciente), `categoria`, `area`, `prioridad`, `impacto`,
-  `accion_recomendada`, `origen` (`simulado` | `openai`), `modelo` (nullable), `created_at`.
+  `accion_recomendada`, `origen` (`simulado` | `openai`), `modelo` (nullable), `createdAt`,
+  `updatedAt`.
 - **notificaciones**: `id` uuid PK, `solicitud_id` FK (1:N, CASCADE), `resultado`
   (`enviada` | `fallida`), `id_externo` (p. ej. `NOT-001`, nullable), `detalle_error`
-  (nullable, mensaje legible, sin trazas), `created_at`.
+  (nullable, mensaje legible, sin trazas), `createdAt`, `updatedAt`.
 
 Catálogos como enums TypeScript compartidos en el backend:
 - Áreas: `Tecnología`, `Finanzas`, `Recursos Humanos`, `Operaciones`.
