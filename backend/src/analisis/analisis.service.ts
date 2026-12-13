@@ -3,7 +3,18 @@ import { AnalisisIa } from './analisis.entity';
 import { AnalisisRepository } from './analisis.repository';
 import { ANALISIS_PROVIDER, ANALISIS_RESPALDO } from './providers/analisis-provider';
 import type { AnalisisProvider, ResultadoAnalisis } from './providers/analisis-provider';
+import { MAX_TEXTO_ANALISIS, recortarTexto } from './recortar-texto';
 import { validarAnalisis } from './validar-analisis';
+
+/** Ajusta los textos libres al máximo permitido antes de validar (un modelo real puede pasarse). */
+function ajustarTextos(x: unknown): unknown {
+  if (typeof x !== 'object' || x === null) return x;
+  const o = { ...(x as Record<string, unknown>) };
+  for (const campo of ['impacto', 'accion_recomendada']) {
+    if (typeof o[campo] === 'string') o[campo] = recortarTexto(o[campo] as string, MAX_TEXTO_ANALISIS);
+  }
+  return o;
+}
 
 @Injectable()
 export class AnalisisService {
@@ -21,12 +32,12 @@ export class AnalisisService {
     let usado = this.provider;
     let r: ResultadoAnalisis;
     try {
-      r = validarAnalisis(await this.provider.analizar(titulo, descripcion));
+      r = validarAnalisis(ajustarTextos(await this.provider.analizar(titulo, descripcion)));
     } catch (e) {
       if (this.provider === this.respaldo || this.provider.origen === this.respaldo.origen) throw e;
       this.logger.warn(`Análisis con ${this.provider.origen} falló (${e instanceof Error ? e.message : 'error'}); se usa el simulado`);
       usado = this.respaldo;
-      r = validarAnalisis(await this.respaldo.analizar(titulo, descripcion));
+      r = validarAnalisis(ajustarTextos(await this.respaldo.analizar(titulo, descripcion)));
     }
     return this.repo.crear({
       solicitudId,
@@ -38,6 +49,11 @@ export class AnalisisService {
       origen: usado.origen,
       modelo: usado.modelo,
     });
+  }
+
+  /** Modo de análisis activo (para mostrarlo en la interfaz). Nunca incluye la clave. */
+  modo(): { modo: 'openai' | 'simulado'; modelo: string | null } {
+    return { modo: this.provider.origen, modelo: this.provider.modelo };
   }
 
   ultimoDe(solicitudId: string): Promise<AnalisisIa | null> {

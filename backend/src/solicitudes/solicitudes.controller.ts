@@ -30,7 +30,7 @@ const analisisEjemplo = {
   area: 'Tecnología',
   prioridad: 'Alta',
   impacto: 'Operación comercial',
-  accionRecomendada: 'Revisar el servicio afectado: "Error de facturación"',
+  accionRecomendada: 'Revisar el servicio afectado',
   origen: 'simulado',
   modelo: null,
   createdAt: '2026-12-13T16:09:15.328Z',

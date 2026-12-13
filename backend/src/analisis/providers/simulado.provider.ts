@@ -87,13 +87,12 @@ export class SimuladoProvider implements AnalisisProvider {
       });
     }
 
-    const accion = `${mejor.accion}: "${titulo.trim()}"`;
     return Promise.resolve({
       categoria: mejor.categoria,
       area: mejor.area,
       prioridad,
       impacto: mejor.impacto,
-      accion_recomendada: accion.length > 250 ? `${accion.slice(0, 247)}...` : accion,
+      accion_recomendada: mejor.accion,
     });
   }
 }

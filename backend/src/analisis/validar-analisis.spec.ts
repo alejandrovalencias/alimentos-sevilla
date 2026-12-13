@@ -27,12 +27,15 @@ describe('validarAnalisis', () => {
     expect(() => validarAnalisis({ ...ok, categoria: 'Otra' })).toThrow(AnalisisInvalidoError);
     expect(() => validarAnalisis({ ...ok, prioridad: 'Urgente' })).toThrow(AnalisisInvalidoError);
   });
-  it('rechaza impacto vacío o > 120', () => {
+  it('rechaza impacto vacío o > 50', () => {
     expect(() => validarAnalisis({ ...ok, impacto: '  ' })).toThrow(AnalisisInvalidoError);
-    expect(() => validarAnalisis({ ...ok, impacto: 'a'.repeat(121) })).toThrow(AnalisisInvalidoError);
+    expect(() => validarAnalisis({ ...ok, impacto: 'a'.repeat(51) })).toThrow(AnalisisInvalidoError);
   });
-  it('rechaza accion_recomendada > 250', () => {
-    expect(() => validarAnalisis({ ...ok, accion_recomendada: 'a'.repeat(251) })).toThrow(AnalisisInvalidoError);
+  it('acepta textos de hasta 50 (no obliga a usar los 50)', () => {
+    expect(validarAnalisis({ ...ok, impacto: 'a'.repeat(50), accion_recomendada: 'Revisar' }).accion_recomendada).toBe('Revisar');
+  });
+  it('rechaza accion_recomendada > 50', () => {
+    expect(() => validarAnalisis({ ...ok, accion_recomendada: 'a'.repeat(51) })).toThrow(AnalisisInvalidoError);
   });
   it('descarta claves extra', () => {
     expect(validarAnalisis({ ...ok, ejecutar: 'rm -rf' })).toEqual(ok);

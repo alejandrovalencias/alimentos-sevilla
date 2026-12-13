@@ -39,6 +39,20 @@ describe('AnalisisService (proveedor real con respaldo simulado)', () => {
     expect(guardados[0]).toMatchObject({ origen: 'simulado' });
   });
 
+  it('si el modelo real se pasa de 50 caracteres, se recorta (no se descarta el análisis real)', async () => {
+    const largo = { ...valido, accion_recomendada: 'Aislar el producto, verificar la temperatura con un instrumento calibrado' };
+    const { service, guardados } = montar(openai(() => Promise.resolve(largo)));
+    await service.generarYGuardar('s1', 'Cuarto frío', 'temperatura alta');
+    expect(guardados[0]).toMatchObject({ origen: 'openai' });
+    expect((guardados[0].accionRecomendada as string).length).toBeLessThanOrEqual(50);
+    expect(guardados[0].accionRecomendada).toMatch(/…$/);
+  });
+
+  it('expone el modo activo para la interfaz', () => {
+    expect(montar(openai(() => Promise.resolve(valido))).service.modo()).toEqual({ modo: 'openai', modelo: 'gpt-5.6-luna' });
+    expect(montar(new SimuladoProvider()).service.modo()).toEqual({ modo: 'simulado', modelo: null });
+  });
+
   it('con el simulado como principal no hay doble llamada', async () => {
     const { service, guardados } = montar(new SimuladoProvider());
     await service.generarYGuardar('s1', 'Hola', 'Una pregunta');

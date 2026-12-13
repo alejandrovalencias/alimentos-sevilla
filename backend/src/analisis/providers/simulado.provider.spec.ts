@@ -45,8 +45,11 @@ describe('SimuladoProvider', () => {
     expect(() => validarAnalisis(r)).not.toThrow();
   });
 
-  it('accion_recomendada menciona el título (recortado a 250)', async () => {
-    const r = await p.analizar('x'.repeat(120), 'error');
-    expect(r.accion_recomendada.length).toBeLessThanOrEqual(250);
+  it('impacto y acción caben en 50 caracteres para cualquier entrada', async () => {
+    for (const [t, d] of [['x'.repeat(120), 'error'], ['Reembolso', 'pago'], ['Vacaciones', 'nómina'], ['Bodega', 'inventario'], ['Hola', 'nada']]) {
+      const r = await p.analizar(t, d);
+      expect(r.impacto.length).toBeLessThanOrEqual(50);
+      expect(r.accion_recomendada.length).toBeLessThanOrEqual(50);
+    }
   });
 });

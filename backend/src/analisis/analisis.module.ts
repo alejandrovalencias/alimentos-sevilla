@@ -1,6 +1,7 @@
 import { Logger, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AnalisisController } from './analisis.controller';
 import { AnalisisIa } from './analisis.entity';
 import { AnalisisRepository } from './analisis.repository';
 import { AnalisisService } from './analisis.service';
@@ -32,6 +33,7 @@ function elegirProveedor(config: ConfigService, simulado: SimuladoProvider): Ana
 
 @Module({
   imports: [TypeOrmModule.forFeature([AnalisisIa])],
+  controllers: [AnalisisController],
   providers: [
     AnalisisRepository,
     AnalisisService,

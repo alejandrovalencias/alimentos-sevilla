@@ -41,6 +41,7 @@ describe('Documentación OpenAPI / Swagger (e2e)', () => {
       ['/api/solicitudes/{id}/notificaciones', 'post'],
       ['/api/notificaciones', 'get'],
       ['/api/notificaciones/indicadores', 'get'],
+      ['/api/analisis/modo', 'get'],
     ];
     for (const [ruta, metodo] of esperados) {
       expect(doc.paths[ruta]?.[metodo]?.summary).toBeTruthy();

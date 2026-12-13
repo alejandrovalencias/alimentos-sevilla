@@ -163,7 +163,12 @@ OPENAI_MODEL=gpt-5.6-luna
 - La respuesta pasa por el mismo `validarAnalisis`. Si OpenAI falla, supera el tiempo
   (`OPENAI_TIMEOUT_MS`) o devuelve algo inválido, **se usa el análisis simulado** y se guarda
   `origen=simulado`.
-- En pantalla, el análisis muestra **"IA real (gpt-5.6-luna)"** o **"Simulado (reglas locales)"**.
+- **Identificación en pantalla:** la barra superior muestra el modo activo (🟢 **"IA real ·
+  gpt-5.6-luna"** o 🟠 **"IA simulada"**, vía `GET /api/analisis/modo`) y cada análisis lleva su
+  propia etiqueta (**"IA real (gpt-5.6-luna)"** o **"Simulado (reglas locales)"**).
+- **Textos breves:** `impacto` y `accion_recomendada` tienen un máximo de **50 caracteres**. Se le
+  pide al modelo y, si se pasa, se recorta en la última palabra completa con "…" (no se descarta
+  el análisis real). El simulado también respeta el límite.
 - La clave solo vive en el backend: nunca llega al navegador ni a los logs (los errores de
   OpenAI se registran sin la configuración de la petición).
 - Las pruebas automatizadas fuerzan `AI_MODE=simulado`: no consumen la clave.
@@ -194,6 +199,7 @@ salvo `login`/`logout` exigen la cookie de sesión `access_token` (JWT, httpOnly
 | GET | `/solicitudes/:id/historial` | 200 traza de auditoría (más reciente primero): `accion`, `usuario`, `cambios` `{campo: {antes, despues}}`, `detalle`, `createdAt`. Funciona aunque la solicitud se haya eliminado | 400 id no uuid, 401, 404 sin solicitud ni historial |
 | GET | `/notificaciones?resultado=&pagina=1&porPagina=10` | 200 `{items, total, pagina, porPagina}`: intentos guardados (más recientes primero) con código y título de su solicitud | 400 resultado fuera de `enviada`/`fallida` o paginación inválida, 401 |
 | GET | `/notificaciones/indicadores` | 200 `{total, enviadas, fallidas}` | 401 |
+| GET | `/analisis/modo` | 200 `{modo: "openai" \| "simulado", modelo}` (modo de IA activo; nunca la clave) | 401 |
 | POST | `/solicitudes/:id/notificaciones` | 201 `{id_externo, estado, notificacion}` | 404, 502 respuesta inválida/rechazada, 503 servicio caído, 504 sin respuesta en 5 s |
 
 Validación (servidor): `titulo` 3–120 y `descripcion` 10–2000 caracteres (se recortan
@@ -215,7 +221,7 @@ Content-Type: application/json
 { "id": "…uuid…", "codigo": "SOL-007", "estado": "Pendiente", "prioridad": "Media", "…": "…",
   "analisis": { "categoria": "Incidente tecnológico", "area": "Tecnología", "prioridad": "Alta",
                 "impacto": "Operación comercial",
-                "accionRecomendada": "Revisar el servicio afectado: \"Error de facturación\"",
+                "accionRecomendada": "Revisar el servicio afectado",
                 "origen": "simulado" } }
 ```
 

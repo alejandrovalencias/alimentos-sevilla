@@ -1,5 +1,6 @@
 import { AREAS, CATEGORIAS, PRIORIDADES } from '../common/catalogos';
 import { ResultadoAnalisis } from './providers/analisis-provider';
+import { MAX_TEXTO_ANALISIS } from './recortar-texto';
 
 export class AnalisisInvalidoError extends Error {
   constructor(motivo: string) {
@@ -36,7 +37,7 @@ export function validarAnalisis(x: unknown): ResultadoAnalisis {
     categoria: enCatalogo(o, 'categoria', CATEGORIAS),
     area: enCatalogo(o, 'area', AREAS),
     prioridad: enCatalogo(o, 'prioridad', PRIORIDADES),
-    impacto: texto(o, 'impacto', 120),
-    accion_recomendada: texto(o, 'accion_recomendada', 250),
+    impacto: texto(o, 'impacto', MAX_TEXTO_ANALISIS),
+    accion_recomendada: texto(o, 'accion_recomendada', MAX_TEXTO_ANALISIS),
   };
 }
