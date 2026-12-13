@@ -121,6 +121,22 @@ describe('Solicitudes (e2e)', () => {
     expect((await http().delete(`/api/solicitudes/${id}`).set('Cookie', cookie)).status).toBe(404);
   });
 
+  it('PATCH sin cambios reales no modifica updatedAt', async () => {
+    const c = await http().post('/api/solicitudes').set('Cookie', cookie).send(nueva);
+    const id = c.body.id as string;
+    const antes = (await http().get(`/api/solicitudes/${id}`).set('Cookie', cookie)).body.updatedAt;
+    const vacio = await http().patch(`/api/solicitudes/${id}`).set('Cookie', cookie).send({});
+    expect(vacio.status).toBe(200);
+    expect(vacio.body.updatedAt).toBe(antes);
+    const iguales = await http()
+      .patch(`/api/solicitudes/${id}`)
+      .set('Cookie', cookie)
+      .send({ titulo: nueva.titulo, area: nueva.area, prioridad: nueva.prioridad, estado: 'Pendiente' });
+    expect(iguales.status).toBe(200);
+    expect(iguales.body.updatedAt).toBe(antes);
+    await http().delete(`/api/solicitudes/${id}`).set('Cookie', cookie);
+  });
+
   it('PATCH con campos null → 400 (no 500)', async () => {
     const c = await http().post('/api/solicitudes').set('Cookie', cookie).send(nueva);
     const id = c.body.id as string;

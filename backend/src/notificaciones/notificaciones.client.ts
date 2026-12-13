@@ -26,7 +26,8 @@ export const NOTIFICACIONES_CLIENT = Symbol('NOTIFICACIONES_CLIENT');
 function esRespuestaValida(b: unknown): b is RespuestaNotificacion {
   if (typeof b !== 'object' || b === null) return false;
   const o = b as Record<string, unknown>;
-  return typeof o.id === 'string' && o.id.trim().length > 0 && o.estado === 'recibida';
+  // 40 = longitud de la columna notificaciones.id_externo.
+  return typeof o.id === 'string' && o.id.trim().length > 0 && o.id.length <= 40 && o.estado === 'recibida';
 }
 
 /**

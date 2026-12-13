@@ -21,10 +21,10 @@ export function Layout() {
           <Typography
             component={RouterLink}
             to="/solicitudes"
-            variant="h6"
+            variant={movil ? 'subtitle1' : 'h6'}
             sx={{ flexGrow: 1, color: 'inherit', textDecoration: 'none', fontWeight: 700 }}
           >
-            {movil ? 'Solicitudes' : 'Gestión de solicitudes'}
+            Gestión de solicitudes
           </Typography>
           {!movil && <Typography variant="body2">{usuario?.nombre}</Typography>}
           {movil ? (

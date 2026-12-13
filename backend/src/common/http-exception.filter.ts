@@ -33,6 +33,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
         if (Array.isArray(o.message)) cuerpo.message = o.message.join('; ');
         if (o.detalles) cuerpo.detalles = o.detalles;
       }
+      // Error del parser de JSON (cuerpo mal formado): mensaje propio, sin el texto interno del parser.
+      if (status === 400 && !cuerpo.detalles && /JSON/i.test(cuerpo.message)) {
+        cuerpo.message = 'El cuerpo de la petición no es un JSON válido';
+      }
       res.status(status).json(cuerpo);
       return;
     }

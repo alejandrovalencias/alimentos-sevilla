@@ -38,6 +38,7 @@ export function SolicitudFormPage() {
   const navigate = useNavigate();
   const [cargando, setCargando] = useState(editando);
   const [error, setError] = useState<string | null>(null);
+  const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const {
     register,
     control,
@@ -54,7 +55,7 @@ export function SolicitudFormPage() {
     if (!id) return;
     obtenerSolicitud(id)
       .then((s) => reset({ titulo: s.titulo, descripcion: s.descripcion, area: s.area, prioridad: s.prioridad, estado: s.estado }))
-      .catch((e) => setError(mensajeError(e)))
+      .catch((e) => setErrorCarga(mensajeError(e)))
       .finally(() => setCargando(false));
   }, [id, reset]);
 
@@ -86,6 +87,22 @@ export function SolicitudFormPage() {
       <Box sx={{ display: 'grid', placeItems: 'center', py: 6 }}>
         <CircularProgress aria-label="Cargando" />
       </Box>
+    );
+  }
+
+  // Si no se pudo cargar la solicitud a editar, no se muestra un formulario vacío editable.
+  if (errorCarga) {
+    return (
+      <Alert
+        severity="error"
+        action={
+          <Button color="inherit" size="small" component={RouterLink} to="/solicitudes">
+            Volver
+          </Button>
+        }
+      >
+        {errorCarga}
+      </Alert>
     );
   }
 

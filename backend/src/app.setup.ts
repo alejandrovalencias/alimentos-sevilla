@@ -6,7 +6,10 @@ import { HttpExceptionFilter } from './common/http-exception.filter';
 function aplanar(errores: ValidationError[], prefijo = ''): { campo: string; mensajes: string[] }[] {
   return errores.flatMap((e) => {
     const campo = prefijo ? `${prefijo}.${e.property}` : e.property;
-    const propios = e.constraints ? [{ campo, mensajes: Object.values(e.constraints) }] : [];
+    const mensajes = Object.entries(e.constraints ?? {}).map(([regla, msg]) =>
+      regla === 'whitelistValidation' ? `El campo ${campo} no está permitido` : msg,
+    );
+    const propios = mensajes.length ? [{ campo, mensajes }] : [];
     return [...propios, ...aplanar(e.children ?? [], campo)];
   });
 }

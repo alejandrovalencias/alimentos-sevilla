@@ -71,7 +71,9 @@ export function NotificacionesPanel({ solicitudId, historial, onEnviada }: Props
                 <ListItemText
                   primary={n.resultado === 'enviada' ? `Enviada · ${n.idExterno}` : 'Fallida'}
                   secondary={`${new Date(n.createdAt).toLocaleString('es-CO')}${n.detalleError ? ` · ${n.detalleError}` : ''}`}
-                  slotProps={{ primary: { color: n.resultado === 'enviada' ? 'success.main' : 'error.main' } }}
+                  slotProps={{
+                    primary: { sx: { color: n.resultado === 'enviada' ? 'success.main' : 'error.main', fontWeight: 600 } },
+                  }}
                 />
               </ListItem>
             ))}

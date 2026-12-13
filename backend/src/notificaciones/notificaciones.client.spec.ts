@@ -57,6 +57,12 @@ describe('NotificacionesClient', () => {
     await expect(new NotificacionesClient(url).enviar(payload)).rejects.toMatchObject({ tipo: 'invalida' });
   });
 
+  it('201 con id de más de 40 caracteres → invalida (no rompe el registro)', async () => {
+    const { url, server } = await responder(201, { id: 'N'.repeat(41), estado: 'recibida' });
+    abiertos.push(server);
+    await expect(new NotificacionesClient(url).enviar(payload)).rejects.toMatchObject({ tipo: 'invalida' });
+  });
+
   it('200 en lugar de 201 → invalida', async () => {
     const { url, server } = await responder(200, { id: 'NOT-001', estado: 'recibida' });
     abiertos.push(server);

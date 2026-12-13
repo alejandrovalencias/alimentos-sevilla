@@ -51,6 +51,38 @@ describe('Auth (e2e)', () => {
     expect(r.status).toBe(400);
   });
 
+  it('JSON malformado → 400 con mensaje en español', async () => {
+    const r = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{mal');
+    expect(r.status).toBe(400);
+    expect(r.body.message).toBe('El cuerpo de la petición no es un JSON válido');
+  });
+
+  it('login: mensajes en español y sin repetir', async () => {
+    const r = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({ email: 'x'.repeat(170) + '@a.co', password: '' });
+    expect(r.status).toBe(400);
+    const porCampo = Object.fromEntries(
+      r.body.detalles.map((d: { campo: string; mensajes: string[] }) => [d.campo, d.mensajes]),
+    );
+    expect(porCampo.password).toEqual(['La contraseña es obligatoria']);
+    expect(porCampo.email).toEqual(expect.arrayContaining(['El email no puede superar 160 caracteres']));
+    const r2 = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({ email: DEMO.email, password: 'p'.repeat(101) });
+    expect(r2.body.detalles[0].mensajes).toEqual(['La contraseña no puede superar 100 caracteres']);
+  });
+
+  it('campo no permitido → mensaje en español', async () => {
+    const r = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({ ...DEMO, admin: true });
+    expect(r.body.detalles).toEqual([{ campo: 'admin', mensajes: ['El campo admin no está permitido'] }]);
+  });
+
   it('GET /auth/me sin cookie → 401', async () => {
     const r = await request(app.getHttpServer()).get('/api/auth/me');
     expect(r.status).toBe(401);

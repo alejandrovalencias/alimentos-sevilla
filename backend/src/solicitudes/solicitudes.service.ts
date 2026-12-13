@@ -85,9 +85,14 @@ export class SolicitudesService {
     return this.detalle(s.id);
   }
 
+  /** Solo guarda los campos que realmente cambian; sin cambios no toca updatedAt. */
   async actualizar(id: string, dto: ActualizarSolicitudDto): Promise<SolicitudRespuesta> {
-    await this.obtenerOFallar(id);
-    await this.repo.actualizar(id, dto);
+    const actual = await this.obtenerOFallar(id);
+    const cambios = Object.fromEntries(
+      Object.entries(dto).filter(([k, v]) => v !== undefined && actual[k as keyof Solicitud] !== v),
+    ) as ActualizarSolicitudDto;
+    if (Object.keys(cambios).length === 0) return aRespuesta(actual);
+    await this.repo.actualizar(id, cambios);
     return aRespuesta(await this.obtenerOFallar(id));
   }
 
