@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { resolve } from 'path';
 import { dbOptions } from './config/db-options';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { dbOptions } from './config/db-options';
     TypeOrmModule.forRootAsync({
       useFactory: () => ({ ...dbOptions(), migrations: [] }),
     }),
+    AuthModule,
   ],
 })
 export class AppModule {}
