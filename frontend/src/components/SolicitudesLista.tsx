@@ -1,4 +1,4 @@
-import HistoryIcon from "@mui/icons-material/History";
+import HistoryIcon from '@mui/icons-material/History';
 import {
   Box,
   Button,
@@ -19,39 +19,26 @@ import {
   Typography,
   useMediaQuery,
   useTheme,
-} from "@mui/material";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import type { Solicitud } from "../types";
-import { EstadoChip, PrioridadChip } from "./Chips";
-import { HistorialDialog } from "./HistorialDialog";
+} from '@mui/material';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import type { Solicitud } from '../types';
+import { EstadoChip, PrioridadChip } from './Chips';
+import { HistorialDialog } from './HistorialDialog';
+import { fechaHoraCorta } from '../utils/fecha';
 
-/** Fecha en formato día-mes-año (13-12-2026). */
-const fecha = (iso: string) => {
-  const d = new Date(iso);
-  const dos = (n: number) => String(n).padStart(2, '0');
-  return `${dos(d.getDate())}-${dos(d.getMonth() + 1)}-${d.getFullYear()}`;
-};
+const fecha = fechaHoraCorta;
 
-export function SolicitudesLista({
-  solicitudes,
-}: {
-  solicitudes: Solicitud[];
-}) {
+export function SolicitudesLista({ solicitudes }: { solicitudes: Solicitud[] }) {
   const theme = useTheme();
-  const movil = useMediaQuery(theme.breakpoints.down("md"));
+  const movil = useMediaQuery(theme.breakpoints.down('md'));
   const navigate = useNavigate();
   const abrir = (id: string) => navigate(`/solicitudes/${id}`);
   const [historialDe, setHistorialDe] = useState<{
     id: string;
     codigo: string;
   } | null>(null);
-  const dialogo = (
-    <HistorialDialog
-      solicitud={historialDe}
-      onClose={() => setHistorialDe(null)}
-    />
-  );
+  const dialogo = <HistorialDialog solicitud={historialDe} onClose={() => setHistorialDe(null)} />;
 
   if (movil) {
     return (
@@ -64,48 +51,32 @@ export function SolicitudesLista({
                 <CardContent>
                   <Box
                     sx={{
-                      display: "flex",
-                      justifyContent: "space-between",
+                      display: 'flex',
+                      justifyContent: 'space-between',
                       gap: 1,
                     }}
                   >
-                    <Typography
-                      variant="caption"
-                      sx={{ fontWeight: 600, color: "primary.main" }}
-                    >
+                    <Typography variant="caption" sx={{ fontWeight: 600, color: 'primary.main' }}>
                       {s.codigo}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
                       {s.area}
                     </Typography>
                   </Box>
-                  <Typography
-                    variant="subtitle1"
-                    sx={{ fontWeight: 600, wordBreak: "break-word" }}
-                  >
+                  <Typography variant="subtitle1" sx={{ fontWeight: 600, wordBreak: 'break-word' }}>
                     {s.titulo}
                   </Typography>
-                  <Box
-                    sx={{ display: "flex", gap: 1, mt: 1, flexWrap: "wrap" }}
-                  >
+                  <Box sx={{ display: 'flex', gap: 1, mt: 1, flexWrap: 'wrap' }}>
                     <EstadoChip estado={s.estado} />
                     <PrioridadChip prioridad={s.prioridad} />
-                    <Typography
-                      variant="caption"
-                      color="text.secondary"
-                      sx={{ ml: "auto", alignSelf: "center" }}
-                    >
+                    <Typography variant="caption" color="text.secondary" sx={{ ml: 'auto', alignSelf: 'center' }}>
                       {fecha(s.createdAt)}
                     </Typography>
                   </Box>
                 </CardContent>
               </CardActionArea>
               <CardActions sx={{ pt: 0, px: 2, pb: 1.5 }}>
-                <Button
-                  size="small"
-                  startIcon={<HistoryIcon />}
-                  onClick={() => setHistorialDe({ id: s.id, codigo: s.codigo })}
-                >
+                <Button size="small" startIcon={<HistoryIcon />} onClick={() => setHistorialDe({ id: s.id, codigo: s.codigo })}>
                   Historial
                 </Button>
               </CardActions>
@@ -134,24 +105,17 @@ export function SolicitudesLista({
           </TableHead>
           <TableBody>
             {solicitudes.map((s) => (
-              <TableRow
-                key={s.id}
-                hover
-                onClick={() => abrir(s.id)}
-                sx={{ cursor: "pointer" }}
-              >
+              <TableRow key={s.id} hover onClick={() => abrir(s.id)} sx={{ cursor: 'pointer' }}>
                 <TableCell
                   sx={{
-                    whiteSpace: "nowrap",
+                    whiteSpace: 'nowrap',
                     fontWeight: 600,
-                    color: "primary.main",
+                    color: 'primary.main',
                   }}
                 >
                   {s.codigo}
                 </TableCell>
-                <TableCell sx={{ maxWidth: 360, wordBreak: "break-word" }}>
-                  {s.titulo}
-                </TableCell>
+                <TableCell sx={{ maxWidth: 360, wordBreak: 'break-word' }}>{s.titulo}</TableCell>
                 <TableCell>{s.area}</TableCell>
                 <TableCell>
                   <EstadoChip estado={s.estado} />
@@ -159,9 +123,7 @@ export function SolicitudesLista({
                 <TableCell>
                   <PrioridadChip prioridad={s.prioridad} />
                 </TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap" }}>
-                  {fecha(s.createdAt)}
-                </TableCell>
+                <TableCell sx={{ whiteSpace: 'nowrap' }}>{fecha(s.createdAt)}</TableCell>
                 <TableCell align="center" sx={{ py: 0 }}>
                   <Tooltip title="Ver historial de cambios">
                     <IconButton

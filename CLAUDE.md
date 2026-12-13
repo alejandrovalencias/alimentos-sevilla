@@ -89,7 +89,8 @@ Usuario demo: `demo@sevilla.local` / `Demo1234!` (de `SEED_DEMO_*` en `.env`).
 - Todas las tablas tienen `createdAt`/`updatedAt` (`BaseEntity`).
 - Esquema **solo por migraciones** (`synchronize: false`). Las migraciones se escriben/revisan a
   mano (las generadas duplicaban enums).
-- Fechas en el listado: `dd-mm-aaaa`.
+- Fechas en los listados (Solicitudes › Creada y Notificaciones › Fecha y hora): `dd-mm-aaaa HH:mm`
+  (24 h) con `fechaHoraCorta` de `frontend/src/utils/fecha.ts`.
 - Frontend: nunca `dangerouslySetInnerHTML`; los límites de longitud del formulario
   (`LIMITES` en `SolicitudFormPage.tsx`) deben coincidir con los DTO.
 - Colores de marca en `frontend/src/theme.ts` (azul del logo `#174577`). El logo

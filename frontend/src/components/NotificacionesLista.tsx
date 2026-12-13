@@ -1,9 +1,9 @@
 import { Box, Card, CardActionArea, CardContent, Chip, Link, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import type { NotificacionListado } from '../types';
+import { fechaHoraCorta } from '../utils/fecha';
 
-const fechaHora = (iso: string) =>
-  new Date(iso).toLocaleString('es-CO', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const fechaHora = fechaHoraCorta;
 
 function ResultadoChip({ resultado }: { resultado: NotificacionListado['resultado'] }) {
   return <Chip size="small" label={resultado === 'enviada' ? 'Enviada' : 'Fallida'} color={resultado === 'enviada' ? 'success' : 'error'} variant="outlined" />;
