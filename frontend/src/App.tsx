@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { Layout } from './components/Layout';
 import { LoginPage } from './pages/LoginPage';
+import { SolicitudDetallePage } from './pages/SolicitudDetallePage';
+import { SolicitudFormPage } from './pages/SolicitudFormPage';
 import { SolicitudesPage } from './pages/SolicitudesPage';
 
 export default function App() {
@@ -11,6 +13,9 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
           <Route path="/solicitudes" element={<SolicitudesPage />} />
+          <Route path="/solicitudes/nueva" element={<SolicitudFormPage />} />
+          <Route path="/solicitudes/:id" element={<SolicitudDetallePage />} />
+          <Route path="/solicitudes/:id/editar" element={<SolicitudFormPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/solicitudes" replace />} />
