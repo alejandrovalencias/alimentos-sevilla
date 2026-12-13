@@ -73,7 +73,8 @@ Pendiente del candidato: grabar el video demostrativo.
 | 13:59 | `e7665e3` | Fecha y hora `dd-mm-aaaa HH:mm` en los listados |
 | 14:08 | `008fe2d` | docker-compose completo: frontend (nginx), backend, notificaciones y Postgres con un solo comando |
 | 14:18 | `ef4fe9c` | Docker: crear la base de datos si no existe |
-| 14:27 | — | Servidor MCP: `consultar_solicitudes_pendientes` (solo lectura, con control de acceso) |
+| 14:27 | `e8a0a42` | Servidor MCP: `consultar_solicitudes_pendientes` (solo lectura, con control de acceso) |
+| 14:49 | — | Evidencia MCP desde Claude Code (registro, consulta y acceso denegado) |
 
 ## Decisiones relevantes
 

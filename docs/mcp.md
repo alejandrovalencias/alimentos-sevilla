@@ -72,6 +72,25 @@ configuración del cliente. Luego, en el chat: *"¿Qué solicitudes pendientes d
 
 ## Evidencia de invocación
 
+### Desde Claude Code (cliente compatible)
+
+Servidor registrado con `claude mcp add alimentos-sevilla -- node mcp/src/server.js` (`claude mcp
+list` → `alimentos-sevilla: node mcp/src/server.js - ✔ Connected`) e invocado desde Claude Code 2.1.346
+el 13-12-2026. Las capturas se renderizaron a partir de la salida real de
+`claude -p … --output-format stream-json`: la llamada y el resultado de la herramienta son literales.
+
+**Consulta con credenciales válidas** — Claude llama a la herramienta con `{"prioridad":"Alta"}` y
+responde con las 2 pendientes de prioridad Alta:
+
+![Claude Code invocando consultar_solicitudes_pendientes](evidencias/mcp-claude-code-consulta.png)
+
+**Control de acceso** — misma pregunta con `MCP_PASSWORD` incorrecta: la herramienta responde
+`is_error: true` con "Acceso denegado" y no devuelve ningún dato:
+
+![Claude Code: acceso denegado](evidencias/mcp-claude-code-acceso-denegado.png)
+
+### Con el cliente oficial del SDK
+
 Cliente MCP oficial (SDK, stdio) contra el servidor real — `npm run invocar` (2026-12-13):
 
 ```text

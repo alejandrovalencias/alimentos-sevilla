@@ -72,7 +72,7 @@ Revisión punto por punto de la **sección 6 del enunciado** contra lo que conti
 | Ejemplos de petición/respuesta | ✅ | [README §5](../README.md#5-api), Swagger (ejemplos por endpoint) y [`docs/peticiones.http`](peticiones.http) |
 | Errores principales | ✅ | [README §5](../README.md#5-api) (400, 401, 404, 429, 502, 503, 504) y Swagger |
 | Contrato del servicio simulado | ✅ | [README › Servicio de notificaciones (contrato)](../README.md#servicio-de-notificaciones-contrato) |
-| MCP: cómo iniciarlo y probarlo | ✅ | [`docs/mcp.md`](mcp.md): inicio, configuración de cliente (Claude Code / Desktop), pruebas y evidencia de invocación; resumen en [README §5.1](../README.md#51-servidor-mcp) |
+| MCP: cómo iniciarlo y probarlo | ✅ | [`docs/mcp.md`](mcp.md): inicio, configuración de cliente (Claude Code / Desktop), pruebas y evidencia de invocación (capturas desde Claude Code en [`docs/evidencias/`](evidencias)); resumen en [README §5.1](../README.md#51-servidor-mcp) |
 
 ## 5. Plan de despliegue en nube
 
