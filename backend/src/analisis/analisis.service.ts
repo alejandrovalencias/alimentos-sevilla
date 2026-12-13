@@ -3,15 +3,16 @@ import { AnalisisIa } from './analisis.entity';
 import { AnalisisRepository } from './analisis.repository';
 import { ANALISIS_PROVIDER, ANALISIS_RESPALDO } from './providers/analisis-provider';
 import type { AnalisisProvider, ResultadoAnalisis } from './providers/analisis-provider';
-import { MAX_TEXTO_ANALISIS, recortarTexto } from './recortar-texto';
+import { MAX_ACCION, MAX_IMPACTO, recortarTexto } from './recortar-texto';
 import { validarAnalisis } from './validar-analisis';
 
 /** Ajusta los textos libres al máximo permitido antes de validar (un modelo real puede pasarse). */
 function ajustarTextos(x: unknown): unknown {
   if (typeof x !== 'object' || x === null) return x;
   const o = { ...(x as Record<string, unknown>) };
-  for (const campo of ['impacto', 'accion_recomendada']) {
-    if (typeof o[campo] === 'string') o[campo] = recortarTexto(o[campo] as string, MAX_TEXTO_ANALISIS);
+  const limites: Record<string, number> = { impacto: MAX_IMPACTO, accion_recomendada: MAX_ACCION };
+  for (const [campo, max] of Object.entries(limites)) {
+    if (typeof o[campo] === 'string') o[campo] = recortarTexto(o[campo] as string, max);
   }
   return o;
 }

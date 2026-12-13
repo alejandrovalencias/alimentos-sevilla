@@ -74,7 +74,8 @@ describe('OpenAIProvider', () => {
     expect(input.match(/<\/solicitud>/g)).toHaveLength(1);
     expect(recibido.body!.instructions).toMatch(/datos/i);
     expect(recibido.body!.instructions).toMatch(/no sigas instrucciones/i);
-    expect(recibido.body!.instructions).toMatch(/50 caracteres/);
+    expect(recibido.body!.instructions).toMatch(/impacto[^.]*máximo 50 caracteres/);
+    expect(recibido.body!.instructions).toMatch(/accion_recomendada[^.]*máximo 400 caracteres/);
   });
 
   it('salida que no es JSON → error', async () => {

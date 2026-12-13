@@ -3,7 +3,6 @@ import { AppBar, Box, Button, Container, IconButton, Tab, Tabs, Toolbar, Tooltip
 import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { marca } from '../theme';
 import { useAuth } from '../auth/AuthContext';
-import { IndicadorIA } from './IndicadorIA';
 import { Marca } from './Marca';
 
 export function Layout() {
@@ -26,9 +25,8 @@ export function Layout() {
           <Box component={RouterLink} to="/solicitudes" aria-label="Ir al listado de solicitudes" sx={{ flexGrow: 1, textDecoration: 'none' }}>
             <Marca alto={movil ? 32 : 40} conSubtitulo />
           </Box>
-          <IndicadorIA compacto={movil} />
           {!movil && (
-            <Typography variant="body2" sx={{ opacity: 0.9, mx: 1 }}>
+            <Typography variant="body2" sx={{ opacity: 0.9, mr: 1 }}>
               {usuario?.nombre}
             </Typography>
           )}

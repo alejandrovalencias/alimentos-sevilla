@@ -163,12 +163,12 @@ OPENAI_MODEL=gpt-5.6-luna
 - La respuesta pasa por el mismo `validarAnalisis`. Si OpenAI falla, supera el tiempo
   (`OPENAI_TIMEOUT_MS`) o devuelve algo inválido, **se usa el análisis simulado** y se guarda
   `origen=simulado`.
-- **Identificación en pantalla:** la barra superior muestra el modo activo (🟢 **"IA real ·
-  gpt-5.6-luna"** o 🟠 **"IA simulada"**, vía `GET /api/analisis/modo`) y cada análisis lleva su
-  propia etiqueta (**"IA real (gpt-5.6-luna)"** o **"Simulado (reglas locales)"**).
-- **Textos breves:** `impacto` y `accion_recomendada` tienen un máximo de **50 caracteres**. Se le
-  pide al modelo y, si se pasa, se recorta en la última palabra completa con "…" (no se descarta
-  el análisis real). El simulado también respeta el límite.
+- **Identificación en pantalla:** cada análisis lleva su etiqueta en el detalle de la solicitud:
+  🟢 **"IA real (gpt-5.6-luna)"** o 🟠 **"Simulado (reglas locales)"**. El modo activo también se
+  consulta en `GET /api/analisis/modo`.
+- **Longitud de los textos:** `impacto` hasta **50** caracteres y `accion_recomendada` hasta
+  **400** (frases completas, que no queden cortadas). Se le pide al modelo y, si se pasa, se
+  recorta en la última palabra completa con "…" (no se descarta el análisis real).
 - La clave solo vive en el backend: nunca llega al navegador ni a los logs (los errores de
   OpenAI se registran sin la configuración de la petición).
 - Las pruebas automatizadas fuerzan `AI_MODE=simulado`: no consumen la clave.
@@ -311,7 +311,7 @@ aprovechó, qué se corrigió y cómo se verificó.
 
 - **Inicio** (spec): 2026-12-13 11:31 (UTC-05:00, Colombia)
 - **Mínimos completos y verificados**: 12:08 (≈ 37 min)
-- **Fin del desarrollo** (mejoras incluidas): 13:51 (≈ 2 h 20 min en total)
+- **Fin del desarrollo** (mejoras incluidas): 13:56 (≈ 2 h 25 min en total)
 - **Video demostrativo**: _(pendiente de grabar; añadir enlace)_
 - Detalle por commit: [`docs/bitacora-sesion.md`](docs/bitacora-sesion.md).
 - Lista de comprobación de los entregables obligatorios: [`docs/entregable-obligatorio.md`](docs/entregable-obligatorio.md).

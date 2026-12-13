@@ -34,8 +34,9 @@ describe('validarAnalisis', () => {
   it('acepta textos de hasta 50 (no obliga a usar los 50)', () => {
     expect(validarAnalisis({ ...ok, impacto: 'a'.repeat(50), accion_recomendada: 'Revisar' }).accion_recomendada).toBe('Revisar');
   });
-  it('rechaza accion_recomendada > 50', () => {
-    expect(() => validarAnalisis({ ...ok, accion_recomendada: 'a'.repeat(51) })).toThrow(AnalisisInvalidoError);
+  it('acción recomendada: acepta hasta 400 y rechaza más', () => {
+    expect(validarAnalisis({ ...ok, accion_recomendada: 'a'.repeat(400) }).accion_recomendada).toHaveLength(400);
+    expect(() => validarAnalisis({ ...ok, accion_recomendada: 'a'.repeat(401) })).toThrow(AnalisisInvalidoError);
   });
   it('descarta claves extra', () => {
     expect(validarAnalisis({ ...ok, ejecutar: 'rm -rf' })).toEqual(ok);

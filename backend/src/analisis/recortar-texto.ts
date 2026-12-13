@@ -1,5 +1,7 @@
-/** Máximo de caracteres de los textos libres del análisis (impacto y acción recomendada). */
-export const MAX_TEXTO_ANALISIS = 50;
+/** Máximo de caracteres del impacto del análisis. */
+export const MAX_IMPACTO = 50;
+/** Máximo de caracteres de la acción recomendada (frases completas, sin quedar cortada). */
+export const MAX_ACCION = 400;
 
 /**
  * Recorta un texto a `max` caracteres sin partir palabras: corta en la última palabra

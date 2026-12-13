@@ -26,7 +26,7 @@ export class AnalisisIa extends BaseEntity {
   @Column({ type: 'varchar', length: 120 })
   impacto!: string;
 
-  @Column({ name: 'accion_recomendada', type: 'varchar', length: 250 })
+  @Column({ name: 'accion_recomendada', type: 'varchar', length: 400 })
   accionRecomendada!: string;
 
   @Column({ type: 'varchar', length: 20 })

@@ -39,12 +39,26 @@ describe('AnalisisService (proveedor real con respaldo simulado)', () => {
     expect(guardados[0]).toMatchObject({ origen: 'simulado' });
   });
 
-  it('si el modelo real se pasa de 50 caracteres, se recorta (no se descarta el análisis real)', async () => {
-    const largo = { ...valido, accion_recomendada: 'Aislar el producto, verificar la temperatura con un instrumento calibrado' };
+  it('una acción de hasta 400 caracteres se guarda completa', async () => {
+    const accion =
+      'Revisar el cableado de video y de energía de la pantalla adicional, probarla con otro cable o puerto y ' +
+      'verificar la configuración de energía y suspensión del equipo. Si el problema continúa, escalar a soporte técnico.'; // ~220
+    const { service, guardados } = montar(openai(() => Promise.resolve({ ...valido, accion_recomendada: accion })));
+    await service.generarYGuardar('s1', 'Pantalla', 'se apaga');
+    expect(guardados[0].accionRecomendada).toBe(accion);
+  });
+
+  it('si el modelo real se pasa del límite, se recorta (no se descarta el análisis real)', async () => {
+    const largo = {
+      ...valido,
+      impacto: 'Riesgo de pérdida de producto terminado y de la inocuidad alimentaria del lote',
+      accion_recomendada: 'Aislar el producto afectado y verificar la temperatura con un instrumento calibrado. '.repeat(6),
+    };
     const { service, guardados } = montar(openai(() => Promise.resolve(largo)));
     await service.generarYGuardar('s1', 'Cuarto frío', 'temperatura alta');
     expect(guardados[0]).toMatchObject({ origen: 'openai' });
-    expect((guardados[0].accionRecomendada as string).length).toBeLessThanOrEqual(50);
+    expect((guardados[0].impacto as string).length).toBeLessThanOrEqual(50);
+    expect((guardados[0].accionRecomendada as string).length).toBeLessThanOrEqual(400);
     expect(guardados[0].accionRecomendada).toMatch(/…$/);
   });
 

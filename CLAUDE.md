@@ -65,9 +65,10 @@ Usuario demo: `demo@sevilla.local` / `Demo1234!` (de `SEED_DEMO_*` en `.env`).
   (por defecto) usa `SimuladoProvider`; `AI_MODE=openai` + `OPENAI_API_KEY` usa `OpenAIProvider`
   (API Responses, esquema estricto, texto del usuario delimitado como datos) con el simulado
   como respaldo (`ANALISIS_RESPALDO`). Las pruebas fuerzan `AI_MODE=simulado`. **Nunca** poner
-  una clave en `.env.example`, código o logs. `impacto` y `accion_recomendada` ≤ 50 caracteres
-  (`MAX_TEXTO_ANALISIS`; `recortarTexto` recorta en palabra completa antes de validar). El modo
-  activo se expone en `GET /api/analisis/modo` y se muestra en la barra (`IndicadorIA`). Toda salida pasa por `validarAnalisis` antes de guardarse. El análisis
+  una clave en `.env.example`, código o logs. `impacto` ≤ 50 y `accion_recomendada` ≤ 400
+  caracteres (`MAX_IMPACTO`, `MAX_ACCION`; `recortarTexto` recorta en palabra completa antes de
+  validar). El modo activo se expone en `GET /api/analisis/modo`; en la interfaz se identifica
+  por la etiqueta de cada análisis. Toda salida pasa por `validarAnalisis` antes de guardarse. El análisis
   **solo sugiere**: nunca modifica la solicitud.
 - **Notificaciones**: `NotificacionesClient` (axios, timeout 5000 ms, valida la respuesta) →
   502/503/504 según el fallo. Cada intento se guarda (`enviada`/`fallida`) **antes** de responder.
