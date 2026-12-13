@@ -36,18 +36,18 @@ export function LoginPage() {
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', display: 'grid', gridTemplateColumns: { xs: '1fr', md: '5fr 4fr' }, gridTemplateRows: { xs: 'auto 1fr', md: '1fr' }, bgcolor: 'background.default' }}>
+    <Box sx={{ minHeight: '100vh', display: 'grid', gridTemplateColumns: { xs: '1fr', md: '420px 1fr', lg: '460px 1fr' }, gridTemplateRows: { xs: 'auto 1fr', md: '1fr' }, bgcolor: 'background.default' }}>
       {/* Panel de marca */}
       <Box
         sx={{
           bgcolor: marca.azul,
           color: '#fff',
-          px: { xs: 3, sm: 6, md: 8 },
-          py: { xs: 3, md: 8 },
+          px: { xs: 3, sm: 6, md: 6 },
+          py: { xs: 3, md: 6 },
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: { xs: 'center', md: 'space-between' },
-          gap: 3,
+          justifyContent: 'center',
+          gap: { xs: 3, md: 4 },
           borderBottom: { xs: `4px solid ${marca.azulClaro}`, md: 'none' },
           borderRight: { md: `6px solid ${marca.azulClaro}` },
         }}
@@ -56,10 +56,10 @@ export function LoginPage() {
           component="img"
           src={LOGO_BLANCO}
           alt="Alimentos Sevilla"
-          sx={{ width: { xs: 160, sm: 190, md: 250 }, height: 'auto', display: 'block', mt: { md: 2 } }}
+          sx={{ width: { xs: 160, sm: 190, md: 240 }, height: 'auto', display: 'block' }}
         />
-        <Box sx={{ maxWidth: 420, display: { xs: 'none', md: 'block' } }}>
-          <Typography sx={{ fontSize: '1.15rem', lineHeight: 1.5, opacity: 0.92 }}>
+        <Box sx={{ maxWidth: 340, display: { xs: 'none', md: 'block' }, pt: 3, borderTop: '1px solid rgba(255,255,255,0.25)' }}>
+          <Typography sx={{ fontSize: '1.05rem', lineHeight: 1.55, opacity: 0.92 }}>
             Registra las solicitudes de tu área, revisa su análisis y avisa al equipo responsable desde un solo lugar.
           </Typography>
         </Box>
