@@ -1,0 +1,276 @@
+# Sistema inteligente de gestión de solicitudes
+
+Aplicación web para registrar y gestionar solicitudes internas con **análisis de IA simulado**
+(reglas locales deterministas) y envío HTTP a un **servicio de notificaciones independiente**.
+Todo corre en local; no requiere cuentas, claves ni servicios externos.
+
+| Componente | Tecnología | Puerto |
+|---|---|---|
+| Frontend | React 19 + Vite + MUI + React Router + react-hook-form + axios | 5173 |
+| Backend (API) | NestJS 11 + TypeORM (patrón repository) + JWT en cookie httpOnly | 3000 (`/api`) |
+| Base de datos | PostgreSQL 16 en Docker | 5432 |
+| Notificaciones (sistema externo simulado) | Node + Express 5, proceso independiente | 4001 |
+
+## 1. Prerrequisitos
+
+- Node.js **24.x** y npm **11.x** (probado con Node 24.14.0 / npm 11.9.0)
+- Docker **29+** con Docker Compose **v2+** (para PostgreSQL)
+- Puertos libres: 5173, 3000, 4001, 5432
+
+## 2. Puesta en marcha (desde cero)
+
+Desde la raíz del repositorio:
+
+```bash
+# 1) Variables de entorno (valores locales de ejemplo, sin secretos reales)
+cp .env.example .env
+
+# 2) Base de datos
+docker compose up -d postgres
+
+# 3) Dependencias (versiones fijadas por los package-lock.json)
+cd backend && npm ci && cd ..
+cd notificaciones && npm ci && cd ..
+cd frontend && npm ci && cd ..
+
+# 4) Esquema + datos ficticios
+cd backend
+npm run migration:run
+npm run seed
+cd ..
+```
+
+Iniciar la aplicación (**tres terminales**, desde la raíz):
+
+```bash
+# Terminal 1 — servicio de notificaciones (127.0.0.1:4001)
+cd notificaciones && npm start
+
+# Terminal 2 — API (http://localhost:3000/api)
+cd backend && npm run start:dev
+
+# Terminal 3 — frontend (http://localhost:5173)
+cd frontend && npm run dev
+```
+
+Abrir **http://localhost:5173** e iniciar sesión con el usuario de demostración:
+
+- Email: `demo@sevilla.local`
+- Contraseña: `Demo1234!`
+
+Ambos valores vienen de `SEED_DEMO_EMAIL` / `SEED_DEMO_PASSWORD` del `.env`; para usar otro
+usuario ficticio, cámbialos y ejecuta `npm run seed` en `backend/`. La contraseña se guarda con
+bcrypt; nunca en texto plano.
+
+### Reiniciar los datos
+
+```bash
+cd backend && npm run db:reset   # borra el esquema, aplica migraciones y recarga el seed
+```
+
+Los datos persisten entre reinicios gracias al volumen Docker `pgdata`. Para borrarlo por
+completo: `docker compose down -v`.
+
+### Iniciar y detener el servicio de notificaciones
+
+- Iniciar: `cd notificaciones && npm start` (escucha solo en `127.0.0.1:4001`).
+- Detener: `Ctrl + C` en su terminal.
+- El backend lo localiza con `NOTIFICACIONES_URL` (por defecto `http://127.0.0.1:4001`).
+- Los ids `NOT-001`, `NOT-002`… se llevan en memoria: se reinician al reiniciar el servicio.
+
+## 3. Variables de entorno (`.env`)
+
+| Variable | Uso | Ejemplo local |
+|---|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Conexión PostgreSQL (Docker y backend) | `localhost`, `5432`, `sevilla`, `sevilla_local`, `sevilla_food` |
+| `PORT` | Puerto de la API | `3000` |
+| `JWT_SECRET`, `JWT_EXPIRES_IN` | Firma y duración de la sesión | valor largo aleatorio, `8h` |
+| `NOTIFICACIONES_URL` | URL del servicio de notificaciones | `http://127.0.0.1:4001` |
+| `AI_MODE` | Proveedor de análisis (`simulado` por defecto) | `simulado` |
+| `NOTIF_HOST`, `NOTIF_PORT` | Dónde escucha el servicio de notificaciones | `127.0.0.1`, `4001` |
+| `SEED_DEMO_EMAIL`, `SEED_DEMO_PASSWORD` | Usuario ficticio creado por el seed | `demo@sevilla.local`, `Demo1234!` |
+
+`.env` está en `.gitignore`; solo se versiona `.env.example`.
+
+## 4. Arquitectura
+
+```mermaid
+flowchart LR
+  U[Navegador] -->|HTTP :5173| FE[Frontend React/Vite]
+  FE -->|/api proxy, cookie httpOnly| BE[Backend NestJS :3000]
+  BE -->|TypeORM, consultas parametrizadas| DB[(PostgreSQL :5432)]
+  BE --> AI[Análisis IA<br/>SimuladoProvider<br/>reglas locales]
+  BE -->|POST /notificaciones<br/>timeout 5 s| NS[Servicio de notificaciones<br/>Express :4001<br/>proceso independiente]
+```
+
+- **Backend** por módulos: `auth`, `usuarios`, `solicitudes`, `analisis`, `notificaciones`.
+  Cada entidad tiene su repositorio (`*Repository`) que envuelve el `Repository<T>` de TypeORM;
+  los servicios dependen de esos repositorios, no del ORM.
+- **Análisis IA**: interfaz `AnalisisProvider` (`analisis/providers`). Implementación activa:
+  `SimuladoProvider` (palabras clave → categoría, área, prioridad, impacto y acción). La salida
+  se valida con `validarAnalisis` antes de guardarse. Es una **sugerencia**: nunca cambia la
+  solicitud; el usuario puede pulsar *Aplicar sugerencia*.
+- **Notificaciones**: `NotificacionesClient` llama por HTTP al otro proceso con un límite de
+  5 s, valida la respuesta (201 + `id` no vacío + `estado: "recibida"`) y cada intento se
+  registra (`enviada` / `fallida`) antes de responder.
+
+### Modelo de datos
+
+```
+usuarios 1 ──< N solicitudes 1 ──< N analisis_ia
+                              1 ──< N notificaciones
+```
+
+| Tabla | Campos principales | Relación |
+|---|---|---|
+| `usuarios` | id (uuid), email (único), nombre, password_hash, created_at, updated_at | crea solicitudes |
+| `solicitudes` | id, codigo (`SOL-001`, secuencia), titulo, descripcion, area, estado, prioridad, creado_por_id, created_at, updated_at | FK a usuarios (RESTRICT) |
+| `analisis_ia` | id, solicitud_id, categoria, area, prioridad, impacto, accion_recomendada, origen (`simulado`/`openai`), modelo, created_at, updated_at | FK a solicitudes (CASCADE); se muestra el más reciente |
+| `notificaciones` | id, solicitud_id, resultado (`enviada`/`fallida`), id_externo (`NOT-001`), detalle_error, created_at, updated_at | FK a solicitudes (CASCADE) |
+
+Catálogos (enums de Postgres): áreas *Tecnología, Finanzas, Recursos Humanos, Operaciones*;
+estados *Pendiente, En curso, Resuelta*; prioridades *Baja, Media, Alta*.
+Migración: `backend/src/database/migrations/`. Seed: `backend/src/database/seed.ts`
+(1 usuario demo + 6 solicitudes que cubren todas las áreas, estados y prioridades).
+
+## 5. API
+
+Base: `http://localhost:3000/api` (o `http://localhost:5173/api` vía proxy). Todas las rutas
+salvo `login`/`logout` exigen la cookie de sesión `access_token` (JWT, httpOnly, SameSite=Lax,
+8 h). Errores con formato `{ "statusCode", "error", "message", "detalles"? }`, sin trazas.
+
+| Método | Ruta | Éxito | Errores principales |
+|---|---|---|---|
+| POST | `/auth/login` | 200 `{usuario}` + cookie | 400 datos inválidos, 401 `Credenciales inválidas` |
+| POST | `/auth/logout` | 204 (borra cookie) | — |
+| GET | `/auth/me` | 200 `{usuario}` | 401 |
+| GET | `/solicitudes?estado=&prioridad=&area=` | 200 lista (más recientes primero) | 400 filtro fuera de catálogo, 401 |
+| GET | `/solicitudes/indicadores` | 200 `{total, pendientes}` | 401 |
+| GET | `/solicitudes/:id` | 200 solicitud + `analisis` + `notificaciones` | 400 id no uuid, 401, 404 |
+| POST | `/solicitudes` | 201 solicitud + análisis | 400 validación, 401 |
+| PATCH | `/solicitudes/:id` | 200 | 400, 401, 404 |
+| DELETE | `/solicitudes/:id` | 204 | 400, 401, 404 |
+| POST | `/solicitudes/:id/analisis` | 201 nuevo análisis | 401, 404 |
+| POST | `/solicitudes/:id/notificaciones` | 201 `{id_externo, estado, notificacion}` | 404, 502 respuesta inválida/rechazada, 503 servicio caído, 504 sin respuesta en 5 s |
+
+Validación (servidor): `titulo` 3–120 y `descripcion` 10–2000 caracteres (se recortan
+espacios), `area`/`prioridad`/`estado` dentro del catálogo, campos no permitidos → 400.
+
+Ejemplos:
+
+```http
+POST /api/solicitudes
+Content-Type: application/json
+
+{ "titulo": "Error de facturación", "descripcion": "El sistema de facturación está caído, urgente", "area": "Tecnología", "prioridad": "Media" }
+```
+
+```json
+201
+{ "id": "…uuid…", "codigo": "SOL-007", "estado": "Pendiente", "prioridad": "Media", "…": "…",
+  "analisis": { "categoria": "Incidente tecnológico", "area": "Tecnología", "prioridad": "Alta",
+                "impacto": "Operación comercial",
+                "accionRecomendada": "Revisar el servicio afectado: \"Error de facturación\"",
+                "origen": "simulado" } }
+```
+
+```json
+400
+{ "statusCode": 400, "error": "BAD_REQUEST", "message": "Datos inválidos",
+  "detalles": [{ "campo": "titulo", "mensajes": ["El título debe tener entre 3 y 120 caracteres"] }] }
+```
+
+```json
+503
+{ "statusCode": 503, "error": "SERVICE_UNAVAILABLE",
+  "message": "El servicio de notificaciones no está disponible. Intenta de nuevo." }
+```
+
+### Servicio de notificaciones (contrato)
+
+| Método | Ruta | Respuesta |
+|---|---|---|
+| POST | `/notificaciones` (`application/json`) `{"solicitud_id":"SOL-001","titulo":"Error de facturación","prioridad":"Alta"}` | 201 `{"id":"NOT-001","estado":"recibida"}` |
+| POST | `/notificaciones` con datos inválidos o JSON malformado | 400 `{"error":"datos_invalidos"}` |
+| GET | `/health` | 200 |
+
+El backend envía el **código** de la solicitud (`SOL-xxx`) como `solicitud_id`.
+Peticiones de prueba (incluida una inválida) en [`docs/peticiones.http`](docs/peticiones.http).
+
+## 6. Verificación
+
+Pruebas automatizadas (PostgreSQL arriba y seed cargado):
+
+```bash
+cd backend && npm test          # unitarias: análisis simulado, validador, cliente y servicio de notificaciones
+cd backend && npm run test:e2e  # e2e contra la BD local: auth, acceso protegido, CRUD, filtros, validación
+cd notificaciones && npm test   # contrato 201/400 del servicio simulado
+```
+
+Checklist manual con pasos y resultados: [`docs/verificacion.md`](docs/verificacion.md).
+
+## 7. Seguridad
+
+- Secretos solo en `.env` (ignorado); `.env.example` con valores locales ficticios.
+- Contraseñas con bcrypt (10 rondas). Sesión en JWT dentro de cookie `httpOnly` (no accesible
+  desde JavaScript). Guard global: toda ruta exige sesión salvo `login`/`logout`.
+- `ValidationPipe` con `whitelist` + `forbidNonWhitelisted`; TypeORM con parámetros
+  (sin SQL concatenado); `helmet` activado.
+- Filtro global de excepciones: nunca devuelve trazas; los errores no controlados se registran
+  en el servidor sin cuerpos de petición ni secretos.
+- React escapa todo el texto; no se usa `dangerouslySetInnerHTML` (un título
+  `<script>…</script>` se muestra literal).
+- El texto de las solicitudes se trata como datos: el análisis simulado solo busca palabras
+  clave y su salida se valida contra catálogos antes de guardarse.
+- Solo datos ficticios.
+
+## 8. Plan de despliegue en nube (AWS)
+
+- **Frontend**: build estático en **S3** servido por **CloudFront** (HTTPS con certificado de
+  **ACM**, dominio en Route 53). CloudFront enruta `/api/*` al backend: mismo origen, cookie
+  `Secure` + `SameSite=Lax` sin CORS.
+- **Backend y servicio de notificaciones**: contenedores en **ECS Fargate** detrás de un
+  **Application Load Balancer** (HTTPS). El servicio de notificaciones solo en subred privada,
+  accesible desde el backend (Service Connect / security group). Auto-scaling por CPU.
+- **Base de datos**: **RDS PostgreSQL** Multi-AZ en subred privada, cifrado en reposo,
+  backups automáticos con retención de 7–14 días y point-in-time recovery; migraciones como
+  tarea ECS previa a cada despliegue.
+- **Secretos**: **AWS Secrets Manager** (JWT_SECRET, credenciales RDS con rotación)
+  inyectados como variables en la task definition; nada en el repositorio ni en imágenes.
+- **CI/CD**: GitHub Actions → pruebas → imagen a **ECR** → despliegue rolling en ECS.
+- **Registros y monitoreo**: logs a **CloudWatch Logs** (JSON, sin datos sensibles), métricas y
+  **alarmas** (5xx, latencia, errores 503/504 hacia notificaciones, CPU/conexiones de RDS)
+  notificadas por SNS; health checks del ALB.
+- **Soporte**: runbook por alarma (p. ej. 503 de notificaciones → revisar tarea ECS del
+  servicio, reiniciar; los intentos fallidos quedan registrados y se reintentan desde la UI),
+  rollback a la versión anterior de la task definition y restauración de RDS por PITR.
+
+## 9. Uso de IA
+
+Ver [`docs/evidencias-ia.md`](docs/evidencias-ia.md): herramientas, prompts relevantes, qué se
+aprovechó, qué se corrigió y cómo se verificó.
+
+## 10. Nota de cierre
+
+- **Inicio**: 2026-12-13 11:31 (UTC-05:00, Colombia)
+- **Fin**: _(completar al terminar el video)_
+- **Tiempo real invertido**: _(completar)_
+- **Funcionalidades completas**: login/logout con sesión protegida en servidor; CRUD de
+  solicitudes con confirmación al eliminar; filtros por estado, prioridad y área; indicadores
+  total/pendientes; estados de carga, error y lista vacía; interfaz responsive (tabla en
+  escritorio, tarjetas en móvil); análisis IA simulado validado, guardado, visible en el detalle
+  con etiqueta "Simulado", re-analizar y aplicar sugerencia con confirmación explícita; servicio
+  de notificaciones independiente con 201/400, timeout de 5 s, registro de intentos y
+  reintento manual; migraciones, seed reproducible y reinicio de datos; pruebas unitarias y e2e.
+- **Limitaciones conocidas**: el contador `NOT-xxx` es en memoria (se reinicia con el servicio);
+  las pruebas e2e usan la base local de desarrollo (crean y borran sus propios datos); sin
+  paginación; un solo rol; `migration:generate` muestra diferencias cosméticas de nombres de
+  constraints porque la migración inicial se escribió a mano.
+- **Pendientes / retos opcionales**: proveedor OpenAI real (`AI_MODE=openai`), servidor MCP y
+  docker-compose completo.
+- **Código reutilizado**: plantillas oficiales de `@nestjs/cli@11` (`nest new`) y
+  `create-vite` (`react-ts`); sin otro código previo.
+- **Decisiones para respetar el tiempo**: análisis por reglas en lugar de modelo; un solo
+  `.env` en la raíz; proxy de Vite para evitar configurar CORS; Postgres en Docker en lugar de
+  instalación local; pruebas automatizadas centradas en validación, acceso y fallos de
+  integración.

@@ -1,0 +1,36 @@
+### Servicio de notificaciones — petición válida (201)
+POST http://127.0.0.1:4001/notificaciones
+Content-Type: application/json
+
+{"solicitud_id":"SOL-001","titulo":"Error de facturación","prioridad":"Alta"}
+
+### Servicio de notificaciones — petición INVÁLIDA (400 {"error":"datos_invalidos"})
+# solicitud_id vacío y prioridad fuera del catálogo
+POST http://127.0.0.1:4001/notificaciones
+Content-Type: application/json
+
+{"solicitud_id":"","titulo":"Error de facturación","prioridad":"Urgente"}
+
+### Equivalente con curl:
+# curl -i -H "Content-Type: application/json" -d "{\"solicitud_id\":\"\",\"titulo\":\"x\",\"prioridad\":\"Urgente\"}" http://127.0.0.1:4001/notificaciones
+
+### API — login (guarda la cookie access_token)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{"email":"demo@sevilla.local","password":"Demo1234!"}
+
+### API — listar con filtros
+GET http://localhost:3000/api/solicitudes?estado=Pendiente&area=Finanzas
+
+### API — indicadores
+GET http://localhost:3000/api/solicitudes/indicadores
+
+### API — crear (dispara el análisis simulado)
+POST http://localhost:3000/api/solicitudes
+Content-Type: application/json
+
+{"titulo":"Error de facturación","descripcion":"El sistema de facturación está caído, urgente","area":"Tecnología","prioridad":"Media"}
+
+### API — enviar notificación (reemplazar {id} por el uuid de la solicitud)
+POST http://localhost:3000/api/solicitudes/{id}/notificaciones
