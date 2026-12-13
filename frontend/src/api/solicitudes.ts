@@ -1,4 +1,4 @@
-import type { Analisis, DatosSolicitud, Filtros, Pagina, Solicitud, SolicitudDetalle } from '../types';
+import type { Analisis, DatosSolicitud, EntradaHistorial, Filtros, Pagina, Solicitud, SolicitudDetalle } from '../types';
 import { api } from './client';
 
 export async function listarSolicitudes(filtros: Filtros, pagina: number, porPagina: number): Promise<Pagina<Solicitud>> {
@@ -31,4 +31,8 @@ export async function reanalizar(id: string): Promise<Analisis> {
 
 export async function enviarNotificacion(id: string): Promise<{ id_externo: string; estado: string }> {
   return (await api.post<{ id_externo: string; estado: string }>(`/solicitudes/${id}/notificaciones`)).data;
+}
+
+export async function obtenerHistorial(id: string): Promise<EntradaHistorial[]> {
+  return (await api.get<EntradaHistorial[]>(`/solicitudes/${id}/historial`)).data;
 }

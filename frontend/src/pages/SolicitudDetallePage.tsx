@@ -1,6 +1,7 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import HistoryIcon from '@mui/icons-material/History';
 import { Alert, Box, Button, CircularProgress, Paper, Typography } from '@mui/material';
 import { useCallback, useEffect, useState } from 'react';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
@@ -9,6 +10,7 @@ import { actualizarSolicitud, eliminarSolicitud, obtenerSolicitud, reanalizar } 
 import { AnalisisCard } from '../components/AnalisisCard';
 import { EstadoChip, PrioridadChip } from '../components/Chips';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { HistorialDialog } from '../components/HistorialDialog';
 import { NotificacionesPanel } from '../components/NotificacionesPanel';
 import type { SolicitudDetalle } from '../types';
 
@@ -24,6 +26,7 @@ export function SolicitudDetallePage() {
   const [ocupado, setOcupado] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
   const [eliminando, setEliminando] = useState(false);
+  const [verHistorial, setVerHistorial] = useState(false);
 
   const cargar = useCallback(async () => {
     setError(null);
@@ -128,6 +131,9 @@ export function SolicitudDetallePage() {
             <Button component={RouterLink} to={`/solicitudes/${s.id}/editar`} variant="outlined" startIcon={<EditIcon />}>
               Editar
             </Button>
+            <Button variant="outlined" startIcon={<HistoryIcon />} onClick={() => setVerHistorial(true)}>
+              Historial
+            </Button>
             <Button color="error" variant="outlined" startIcon={<DeleteIcon />} onClick={() => setConfirmar(true)}>
               Eliminar
             </Button>
@@ -146,6 +152,7 @@ export function SolicitudDetallePage() {
         </Box>
       </Box>
 
+      <HistorialDialog solicitud={verHistorial ? { id: s.id, codigo: s.codigo } : null} onClose={() => setVerHistorial(false)} />
       <ConfirmDialog
         abierto={confirmar}
         titulo="¿Eliminar solicitud?"

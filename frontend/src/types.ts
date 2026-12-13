@@ -82,3 +82,21 @@ export interface NotificacionListado {
   createdAt: string;
   solicitud: { id: string; codigo: string; titulo: string; prioridad: Prioridad; estado: Estado };
 }
+
+export type AccionHistorial =
+  | 'creada'
+  | 'actualizada'
+  | 'eliminada'
+  | 'analisis_regenerado'
+  | 'notificacion_enviada'
+  | 'notificacion_fallida';
+
+export interface EntradaHistorial {
+  id: string;
+  accion: AccionHistorial;
+  codigo: string;
+  usuario: { id: string; nombre: string } | null;
+  cambios: Record<string, { antes: unknown; despues: unknown }> | null;
+  detalle: string | null;
+  createdAt: string;
+}

@@ -4,6 +4,7 @@ import { AppDataSource } from './data-source';
 import { Usuario } from '../usuarios/usuario.entity';
 import { Solicitud } from '../solicitudes/solicitud.entity';
 import { AnalisisIa } from '../analisis/analisis.entity';
+import { HistorialSolicitud } from '../historial/historial.entity';
 import { Area, Estado, Prioridad } from '../common/catalogos';
 import { SimuladoProvider } from '../analisis/providers/simulado.provider';
 import { validarAnalisis } from '../analisis/validar-analisis';
@@ -65,7 +66,7 @@ async function seed(): Promise<void> {
   await AppDataSource.initialize();
   try {
     await AppDataSource.transaction(async (m) => {
-      await m.query('TRUNCATE notificaciones, analisis_ia, solicitudes, usuarios CASCADE');
+      await m.query('TRUNCATE historial_solicitudes, notificaciones, analisis_ia, solicitudes, usuarios CASCADE');
       await m.query('ALTER SEQUENCE solicitud_codigo_seq RESTART WITH 1');
 
       const usuario = await m.save(
@@ -78,6 +79,17 @@ async function seed(): Promise<void> {
 
       for (const datos of SOLICITUDES) {
         const s = await m.save(m.create(Solicitud, { ...datos, creadoPorId: usuario.id }));
+        const { codigo } = await m.findOneByOrFail(Solicitud, { id: s.id });
+        await m.save(
+          m.create(HistorialSolicitud, {
+            solicitudId: s.id,
+            codigo,
+            accion: 'creada',
+            usuarioId: usuario.id,
+            cambios: Object.fromEntries(Object.entries(datos).map(([k, v]) => [k, { antes: null, despues: v }])),
+            detalle: 'Carga inicial de datos',
+          }),
+        );
         const r = validarAnalisis(await simulado.analizar(datos.titulo, datos.descripcion));
         await m.save(
           m.create(AnalisisIa, {

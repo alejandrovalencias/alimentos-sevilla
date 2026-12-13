@@ -33,18 +33,24 @@ export class SolicitudesController {
   }
 
   @Patch(':id')
-  actualizar(@Param('id', uuid) id: string, @Body() dto: ActualizarSolicitudDto) {
-    return this.solicitudes.actualizar(id, dto);
+  actualizar(@Param('id', uuid) id: string, @Body() dto: ActualizarSolicitudDto, @UsuarioActual() usuario: UsuarioSesion) {
+    return this.solicitudes.actualizar(id, dto, usuario.id);
   }
 
   @Delete(':id')
   @HttpCode(204)
-  async eliminar(@Param('id', uuid) id: string): Promise<void> {
-    await this.solicitudes.eliminar(id);
+  async eliminar(@Param('id', uuid) id: string, @UsuarioActual() usuario: UsuarioSesion): Promise<void> {
+    await this.solicitudes.eliminar(id, usuario.id);
   }
 
   @Post(':id/analisis')
-  reanalizar(@Param('id', uuid) id: string) {
-    return this.solicitudes.reanalizar(id);
+  reanalizar(@Param('id', uuid) id: string, @UsuarioActual() usuario: UsuarioSesion) {
+    return this.solicitudes.reanalizar(id, usuario.id);
+  }
+
+  /** Traza de auditoría (solo lectura). */
+  @Get(':id/historial')
+  historial(@Param('id', uuid) id: string) {
+    return this.solicitudes.historialDe(id);
   }
 }

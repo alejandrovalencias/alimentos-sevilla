@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { HistorialModule } from '../historial/historial.module';
 import { SolicitudesModule } from '../solicitudes/solicitudes.module';
 import { Notificacion } from './notificacion.entity';
 import { NOTIFICACIONES_CLIENT, NotificacionesClient } from './notificaciones.client';
@@ -11,7 +12,7 @@ import { NotificacionesRepository } from './notificaciones.repository';
 import { NotificacionesService } from './notificaciones.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Notificacion]), SolicitudesModule],
+  imports: [TypeOrmModule.forFeature([Notificacion]), SolicitudesModule, HistorialModule],
   controllers: [NotificacionesController, NotificacionesConsultaController],
   providers: [
     NotificacionesRepository,

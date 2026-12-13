@@ -1,6 +1,7 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { AnalisisIa } from '../analisis/analisis.entity';
 import { Pagina } from '../common/paginacion.dto';
+import { diferencias, EntradaHistorialRespuesta, HistorialService } from '../historial/historial.service';
 import { AnalisisService } from '../analisis/analisis.service';
 import { Notificacion } from '../notificaciones/notificacion.entity';
 import { ActualizarSolicitudDto } from './dto/actualizar-solicitud.dto';
@@ -52,6 +53,7 @@ export class SolicitudesService {
   constructor(
     private readonly repo: SolicitudesRepository,
     private readonly analisis: AnalisisService,
+    private readonly historial: HistorialService,
   ) {}
 
   async listar(filtros: FiltrosSolicitudDto): Promise<PaginaSolicitudes> {
@@ -81,6 +83,14 @@ export class SolicitudesService {
   /** Crea la solicitud y genera su análisis. Si el análisis falla, la solicitud se conserva. */
   async crear(dto: CrearSolicitudDto, usuarioId: string): Promise<SolicitudDetalle> {
     const s = await this.repo.crear({ ...dto, creadoPorId: usuarioId });
+    const creada = await this.obtenerOFallar(s.id);
+    await this.historial.registrar({
+      solicitudId: s.id,
+      codigo: creada.codigo,
+      accion: 'creada',
+      usuarioId,
+      cambios: diferencias({}, { titulo: creada.titulo, descripcion: creada.descripcion, area: creada.area, prioridad: creada.prioridad, estado: creada.estado }),
+    });
     try {
       await this.analisis.generarYGuardar(s.id, s.titulo, s.descripcion);
     } catch (e) {
@@ -90,22 +100,46 @@ export class SolicitudesService {
   }
 
   /** Solo guarda los campos que realmente cambian; sin cambios no toca updatedAt. */
-  async actualizar(id: string, dto: ActualizarSolicitudDto): Promise<SolicitudRespuesta> {
+  async actualizar(id: string, dto: ActualizarSolicitudDto, usuarioId: string): Promise<SolicitudRespuesta> {
     const actual = await this.obtenerOFallar(id);
     const cambios = Object.fromEntries(
       Object.entries(dto).filter(([k, v]) => v !== undefined && actual[k as keyof Solicitud] !== v),
     ) as ActualizarSolicitudDto;
     if (Object.keys(cambios).length === 0) return aRespuesta(actual);
     await this.repo.actualizar(id, cambios);
+    await this.historial.registrar({
+      solicitudId: id,
+      codigo: actual.codigo,
+      accion: 'actualizada',
+      usuarioId,
+      cambios: diferencias(actual as unknown as Record<string, unknown>, cambios as Record<string, unknown>),
+    });
     return aRespuesta(await this.obtenerOFallar(id));
   }
 
-  async eliminar(id: string): Promise<void> {
-    if (!(await this.repo.eliminar(id))) throw new NotFoundException('Solicitud no encontrada');
+  async eliminar(id: string, usuarioId: string): Promise<void> {
+    const s = await this.obtenerOFallar(id);
+    await this.repo.eliminar(id);
+    await this.historial.registrar({ solicitudId: id, codigo: s.codigo, accion: 'eliminada', usuarioId, detalle: s.titulo });
   }
 
-  async reanalizar(id: string): Promise<AnalisisIa> {
+  async reanalizar(id: string, usuarioId: string): Promise<AnalisisIa> {
     const s = await this.obtenerOFallar(id);
-    return this.analisis.generarYGuardar(s.id, s.titulo, s.descripcion);
+    const a = await this.analisis.generarYGuardar(s.id, s.titulo, s.descripcion);
+    await this.historial.registrar({
+      solicitudId: id,
+      codigo: s.codigo,
+      accion: 'analisis_regenerado',
+      usuarioId,
+      detalle: `Sugerencia: ${a.categoria}, ${a.area}, prioridad ${a.prioridad}`,
+    });
+    return a;
+  }
+
+  /** Traza de la solicitud. Funciona aunque ya se haya eliminado; 404 si no hay nada que mostrar. */
+  async historialDe(id: string): Promise<EntradaHistorialRespuesta[]> {
+    const entradas = await this.historial.listarDe(id);
+    if (entradas.length === 0) await this.obtenerOFallar(id);
+    return entradas;
   }
 }

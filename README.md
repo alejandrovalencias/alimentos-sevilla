@@ -124,6 +124,7 @@ flowchart LR
 ```
 usuarios 1 ──< N solicitudes 1 ──< N analisis_ia
                               1 ──< N notificaciones
+usuarios 1 ──< N historial_solicitudes (solicitud_id + codigo copiados, sin FK)
 ```
 
 | Tabla | Campos principales | Relación |
@@ -132,6 +133,7 @@ usuarios 1 ──< N solicitudes 1 ──< N analisis_ia
 | `solicitudes` | id, codigo (`SOL-001`, secuencia), titulo, descripcion, area, estado, prioridad, creado_por_id, created_at, updated_at | FK a usuarios (RESTRICT) |
 | `analisis_ia` | id, solicitud_id, categoria, area, prioridad, impacto, accion_recomendada, origen (`simulado`/`openai`), modelo, created_at, updated_at | FK a solicitudes (CASCADE); se muestra el más reciente |
 | `notificaciones` | id, solicitud_id, resultado (`enviada`/`fallida`), id_externo (`NOT-001`), detalle_error, created_at, updated_at | FK a solicitudes (CASCADE) |
+| `historial_solicitudes` | id, solicitud_id, codigo, accion (`creada`, `actualizada`, `eliminada`, `analisis_regenerado`, `notificacion_enviada`, `notificacion_fallida`), usuario_id, cambios (jsonb: antes/después por campo), detalle, created_at, updated_at | FK a usuarios (quién lo hizo). **Sin FK a solicitudes**: la traza se conserva aunque la solicitud se elimine |
 
 Catálogos (enums de Postgres): áreas *Tecnología, Finanzas, Recursos Humanos, Operaciones*;
 estados *Pendiente, En curso, Resuelta*; prioridades *Baja, Media, Alta*.
@@ -156,6 +158,7 @@ salvo `login`/`logout` exigen la cookie de sesión `access_token` (JWT, httpOnly
 | PATCH | `/solicitudes/:id` | 200 | 400, 401, 404 |
 | DELETE | `/solicitudes/:id` | 204 | 400, 401, 404 |
 | POST | `/solicitudes/:id/analisis` | 201 nuevo análisis | 401, 404 |
+| GET | `/solicitudes/:id/historial` | 200 traza de auditoría (más reciente primero): `accion`, `usuario`, `cambios` `{campo: {antes, despues}}`, `detalle`, `createdAt`. Funciona aunque la solicitud se haya eliminado | 400 id no uuid, 401, 404 sin solicitud ni historial |
 | GET | `/notificaciones?resultado=&pagina=1&porPagina=10` | 200 `{items, total, pagina, porPagina}`: intentos guardados (más recientes primero) con código y título de su solicitud | 400 resultado fuera de `enviada`/`fallida` o paginación inválida, 401 |
 | GET | `/notificaciones/indicadores` | 200 `{total, enviadas, fallidas}` | 401 |
 | POST | `/solicitudes/:id/notificaciones` | 201 `{id_externo, estado, notificacion}` | 404, 502 respuesta inválida/rechazada, 503 servicio caído, 504 sin respuesta en 5 s |
@@ -272,7 +275,9 @@ aprovechó, qué se corrigió y cómo se verificó.
 - **Tiempo real invertido**: _(completar)_
 - **Funcionalidades completas**: login/logout con sesión protegida en servidor; CRUD de
   solicitudes con confirmación al eliminar; filtros por estado, prioridad y área; indicadores
-  total/pendientes; paginación en servidor (5/10/25 por página, en la URL junto a los filtros); menú con dos
+  total/pendientes; paginación en servidor (5/10/25 por página, en la URL junto a los filtros); historial de cambios (auditoría: quién creó, editó, eliminó,
+  re-analizó o notificó, con valores antes/después, visible con el botón *Historial* en el
+  listado y en el detalle); menú con dos
   secciones (Solicitudes y Notificaciones) y consulta de solo lectura del historial de
   notificaciones con indicadores (envíos, enviadas, fallidas), filtro por resultado y paginación; estados de carga, error y lista vacía; interfaz responsive (tabla en
   escritorio, tarjetas en móvil); análisis IA simulado validado, guardado, visible en el detalle
