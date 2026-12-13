@@ -156,6 +156,8 @@ salvo `login`/`logout` exigen la cookie de sesión `access_token` (JWT, httpOnly
 | PATCH | `/solicitudes/:id` | 200 | 400, 401, 404 |
 | DELETE | `/solicitudes/:id` | 204 | 400, 401, 404 |
 | POST | `/solicitudes/:id/analisis` | 201 nuevo análisis | 401, 404 |
+| GET | `/notificaciones?resultado=&pagina=1&porPagina=10` | 200 `{items, total, pagina, porPagina}`: intentos guardados (más recientes primero) con código y título de su solicitud | 400 resultado fuera de `enviada`/`fallida` o paginación inválida, 401 |
+| GET | `/notificaciones/indicadores` | 200 `{total, enviadas, fallidas}` | 401 |
 | POST | `/solicitudes/:id/notificaciones` | 201 `{id_externo, estado, notificacion}` | 404, 502 respuesta inválida/rechazada, 503 servicio caído, 504 sin respuesta en 5 s |
 
 Validación (servidor): `titulo` 3–120 y `descripcion` 10–2000 caracteres (se recortan
@@ -270,7 +272,9 @@ aprovechó, qué se corrigió y cómo se verificó.
 - **Tiempo real invertido**: _(completar)_
 - **Funcionalidades completas**: login/logout con sesión protegida en servidor; CRUD de
   solicitudes con confirmación al eliminar; filtros por estado, prioridad y área; indicadores
-  total/pendientes; paginación en servidor (5/10/25 por página, en la URL junto a los filtros); estados de carga, error y lista vacía; interfaz responsive (tabla en
+  total/pendientes; paginación en servidor (5/10/25 por página, en la URL junto a los filtros); menú con dos
+  secciones (Solicitudes y Notificaciones) y consulta de solo lectura del historial de
+  notificaciones con indicadores (envíos, enviadas, fallidas), filtro por resultado y paginación; estados de carga, error y lista vacía; interfaz responsive (tabla en
   escritorio, tarjetas en móvil); análisis IA simulado validado, guardado, visible en el detalle
   con etiqueta "Simulado", re-analizar y aplicar sugerencia con confirmación explícita; servicio
   de notificaciones independiente con 201/400, timeout de 5 s, registro de intentos y

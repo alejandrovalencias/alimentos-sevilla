@@ -1,6 +1,7 @@
 import LogoutIcon from '@mui/icons-material/Logout';
-import { AppBar, Box, Button, Container, IconButton, Toolbar, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material';
-import { Link as RouterLink, Outlet, useNavigate } from 'react-router-dom';
+import { AppBar, Box, Button, Container, IconButton, Tab, Tabs, Toolbar, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { marca } from '../theme';
 import { useAuth } from '../auth/AuthContext';
 import { Marca } from './Marca';
 
@@ -9,6 +10,8 @@ export function Layout() {
   const navigate = useNavigate();
   const theme = useTheme();
   const movil = useMediaQuery(theme.breakpoints.down('sm'));
+  const { pathname } = useLocation();
+  const seccion = pathname.startsWith('/notificaciones') ? '/notificaciones' : '/solicitudes';
 
   const salir = async () => {
     await logout();
@@ -40,6 +43,15 @@ export function Layout() {
           )}
         </Toolbar>
       </AppBar>
+      {/* Menú principal */}
+      <Box component="nav" aria-label="Menú principal" sx={{ bgcolor: '#fff', borderBottom: `1px solid ${marca.borde}` }}>
+        <Container maxWidth="lg">
+          <Tabs value={seccion} variant={movil ? 'fullWidth' : 'standard'} sx={{ minHeight: 48, '.MuiTab-root': { minHeight: 48, fontWeight: 600, textTransform: 'none', fontSize: '0.95rem' } }}>
+            <Tab label="Solicitudes" value="/solicitudes" component={RouterLink} to="/solicitudes" />
+            <Tab label="Notificaciones" value="/notificaciones" component={RouterLink} to="/notificaciones" />
+          </Tabs>
+        </Container>
+      </Box>
       <Container maxWidth="lg" sx={{ py: { xs: 2.5, sm: 4 } }}>
         <Outlet />
       </Container>

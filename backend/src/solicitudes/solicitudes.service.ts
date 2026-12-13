@@ -1,5 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { AnalisisIa } from '../analisis/analisis.entity';
+import { Pagina } from '../common/paginacion.dto';
 import { AnalisisService } from '../analisis/analisis.service';
 import { Notificacion } from '../notificaciones/notificacion.entity';
 import { ActualizarSolicitudDto } from './dto/actualizar-solicitud.dto';
@@ -22,12 +23,7 @@ export interface SolicitudRespuesta {
   updatedAt: Date;
 }
 
-export interface PaginaSolicitudes {
-  items: SolicitudRespuesta[];
-  total: number;
-  pagina: number;
-  porPagina: number;
-}
+export type PaginaSolicitudes = Pagina<SolicitudRespuesta>;
 
 export interface SolicitudDetalle extends SolicitudRespuesta {
   analisis: AnalisisIa | null;

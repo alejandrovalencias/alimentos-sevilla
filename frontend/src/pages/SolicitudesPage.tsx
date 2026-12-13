@@ -1,22 +1,16 @@
 import AddIcon from '@mui/icons-material/Add';
-import { Alert, Box, Button, CircularProgress, Paper, TablePagination, Typography } from '@mui/material';
+import { Alert, Box, Button, CircularProgress, Paper, Typography } from '@mui/material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { mensajeError } from '../api/client';
 import { listarSolicitudes, obtenerIndicadores } from '../api/solicitudes';
 import { FiltrosBar } from '../components/FiltrosBar';
 import { Indicadores } from '../components/Indicadores';
+import { leerNumero, Paginador, TAMANOS_PAGINA } from '../components/Paginador';
+import { marca } from '../theme';
 import { SolicitudesLista } from '../components/SolicitudesLista';
 import { AREAS, ESTADOS, PRIORIDADES } from '../types';
 import type { Filtros, Pagina, Solicitud } from '../types';
-
-const TAMANOS = [5, 10, 25];
-
-function leerNumero(p: URLSearchParams, clave: string, porDefecto: number, permitidos?: number[]): number {
-  const n = Number(p.get(clave));
-  if (!Number.isInteger(n) || n < 1) return porDefecto;
-  return permitidos && !permitidos.includes(n) ? porDefecto : n;
-}
 
 function leerFiltros(p: URLSearchParams): Filtros {
   const f: Filtros = {};
@@ -33,7 +27,7 @@ export function SolicitudesPage() {
   const [params, setParams] = useSearchParams();
   const filtros = useMemo(() => leerFiltros(params), [params]);
   const pagina = leerNumero(params, 'pagina', 1);
-  const porPagina = leerNumero(params, 'porPagina', 10, TAMANOS);
+  const porPagina = leerNumero(params, 'porPagina', 10, TAMANOS_PAGINA);
   const [resultado, setResultado] = useState<Pagina<Solicitud> | null>(null);
   const [indicadores, setIndicadores] = useState<{ total: number; pendientes: number } | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -91,7 +85,12 @@ export function SolicitudesPage() {
         </Button>
       </Box>
 
-      <Indicadores total={indicadores?.total ?? null} pendientes={indicadores?.pendientes ?? null} />
+      <Indicadores
+        items={[
+          { titulo: 'Total de solicitudes', valor: indicadores?.total ?? null, acento: marca.azul },
+          { titulo: 'Pendientes', valor: indicadores?.pendientes ?? null, acento: marca.ambar },
+        ]}
+      />
       <FiltrosBar filtros={filtros} onChange={cambiarFiltros} />
 
       {cargando ? (
@@ -126,18 +125,12 @@ export function SolicitudesPage() {
       ) : (
         <>
           <SolicitudesLista solicitudes={solicitudes} />
-          <TablePagination
-            component="div"
-            count={resultado.total}
-            page={pagina - 1}
-            rowsPerPage={porPagina}
-            rowsPerPageOptions={TAMANOS}
-            onPageChange={(_e, p) => irA({ pagina: p + 1 })}
-            onRowsPerPageChange={(e) => irA({ porPagina: Number(e.target.value) })}
-            labelRowsPerPage="Por página"
-            labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
-            getItemAriaLabel={(tipo) => (tipo === 'next' ? 'Página siguiente' : tipo === 'previous' ? 'Página anterior' : tipo === 'first' ? 'Primera página' : 'Última página')}
-            sx={{ mt: 1, '.MuiTablePagination-toolbar': { flexWrap: 'wrap', justifyContent: 'flex-end' } }}
+          <Paginador
+            total={resultado.total}
+            pagina={pagina}
+            porPagina={porPagina}
+            onPagina={(p) => irA({ pagina: p })}
+            onPorPagina={(n) => irA({ porPagina: n })}
           />
         </>
       )}

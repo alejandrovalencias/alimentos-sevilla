@@ -5,15 +5,18 @@ import { SolicitudesModule } from '../solicitudes/solicitudes.module';
 import { Notificacion } from './notificacion.entity';
 import { NOTIFICACIONES_CLIENT, NotificacionesClient } from './notificaciones.client';
 import { NotificacionesController } from './notificaciones.controller';
+import { NotificacionesConsultaController } from './notificaciones-consulta.controller';
+import { NotificacionesConsultaService } from './notificaciones-consulta.service';
 import { NotificacionesRepository } from './notificaciones.repository';
 import { NotificacionesService } from './notificaciones.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Notificacion]), SolicitudesModule],
-  controllers: [NotificacionesController],
+  controllers: [NotificacionesController, NotificacionesConsultaController],
   providers: [
     NotificacionesRepository,
     NotificacionesService,
+    NotificacionesConsultaService,
     {
       provide: NOTIFICACIONES_CLIENT,
       inject: [ConfigService],

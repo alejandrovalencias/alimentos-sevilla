@@ -70,3 +70,15 @@ export interface DatosSolicitud {
   prioridad: Prioridad;
   estado?: Estado;
 }
+
+export type ResultadoNotificacion = 'enviada' | 'fallida';
+
+/** Intento de notificación guardado, con los datos básicos de su solicitud. */
+export interface NotificacionListado {
+  id: string;
+  resultado: ResultadoNotificacion;
+  idExterno: string | null;
+  detalleError: string | null;
+  createdAt: string;
+  solicitud: { id: string; codigo: string; titulo: string; prioridad: Prioridad; estado: Estado };
+}

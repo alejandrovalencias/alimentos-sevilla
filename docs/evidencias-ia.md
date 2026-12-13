@@ -61,7 +61,7 @@ tareas, (5) implementación tarea a tarea con pruebas primero y un commit por ta
 ## Cómo se comprobó el resultado
 
 - Backend y servicio de notificaciones: cada componente con la prueba primero, vista fallar antes de implementar
-  (81 pruebas automatizadas en total, ver [`verificacion.md`](verificacion.md)).
+  (89 pruebas automatizadas en total, ver [`verificacion.md`](verificacion.md)).
 - El flujo de notificaciones se probó contra el proceso real: 201, 400 directo al servicio,
   servicio detenido (503 en 0,04 s, intento registrado como fallido) y reintento tras reiniciar.
 
