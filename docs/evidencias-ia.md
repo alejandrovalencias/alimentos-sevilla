@@ -65,3 +65,14 @@ tareas, (5) implementación tarea a tarea con pruebas primero y un commit por ta
   hacía antes de que el detalle se recargara (la captura mostraba que sí aparecía). Se cambió
   a esperar el elemento.
 - **Verificación:** 34/34 OK y revisión visual de las capturas de escritorio y móvil.
+
+## Cómo se comprobó el resultado
+
+- Backend y servicio de notificaciones: cada componente con la prueba primero, vista fallar
+  antes de implementar (117 pruebas automatizadas en total, ver [`verificacion.md`](verificacion.md)).
+- El flujo de notificaciones se probó contra el proceso real: 201, 400 directo al servicio,
+  servicio detenido (503 en 0,04 s, intento registrado como fallido) y reintento tras reiniciar.
+- La interfaz se recorrió en un navegador real (Playwright, 34/34) y se revisaron capturas en
+  escritorio y móvil.
+- Modelo real opcional (`gpt-5.6-luna`): probado con llamadas reales, incluido un intento de
+  inyección de instrucciones que el modelo ignoró (ver [`verificacion.md`](verificacion.md#prueba-opcional-con-ia-real-openai)).

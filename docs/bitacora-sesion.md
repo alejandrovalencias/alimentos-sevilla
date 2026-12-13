@@ -16,7 +16,8 @@ Las horas salen del historial de git (`git log --date=format:'%H:%M'`).
 | CLAUDE.md, bitácora y subida al repositorio | 13:11 | 13:15 | 4 min |
 | Documentación Swagger y segunda subida | 13:15 | 13:17 | 2 min |
 | Lista de entregables y modelo real de IA (OpenAI) | 13:17 | 13:42 | 25 min |
-| **Total desde el spec** | **11:31** | **13:42** | **≈ 2 h 11 min** |
+| Límite de 50 caracteres e indicador del modo de IA | 13:42 | 13:51 | 9 min |
+| **Total desde el spec** | **11:31** | **13:51** | **≈ 2 h 20 min** |
 
 Los mínimos quedaron completos y verificados a las 12:08 (≈ 37 min desde el spec), muy por debajo
 del límite de 4 h. Las mejoras posteriores (≈ 1 h) caben en la hora adicional para retos.
@@ -63,7 +64,8 @@ Pendiente del candidato: grabar el video demostrativo.
 | 13:15 | `4e0fd21` | CLAUDE.md, bitácora y primera subida a GitHub |
 | 13:17 | `e09e613` | Documentación de la API con Swagger/OpenAPI (`/api/docs`) y segunda subida |
 | 13:27 | `1b561eb` | Lista de comprobación de entregables obligatorios |
-| 13:42 | — | Modelo real de IA opcional: OpenAI `gpt-5.6-luna` con respaldo simulado |
+| 13:42 | `350b4cd` | Modelo real de IA opcional: OpenAI `gpt-5.6-luna` con respaldo simulado |
+| 13:49 | `d800f5b` | Límite de 50 caracteres en impacto/acción e indicador del modo de IA en la barra |
 
 ## Decisiones relevantes
 
@@ -80,8 +82,8 @@ Pendiente del candidato: grabar el video demostrativo.
 
 | Suite | Resultado |
 |---|---|
-| Backend unitarias (`npm test`) | 41/41 |
-| Backend e2e (`npm run test:e2e`) | 55/55 |
+| Backend unitarias (`npm test`) | 49/49 |
+| Backend e2e (`npm run test:e2e`) | 57/57 |
 | Notificaciones (`npm test`) | 11/11 |
 | Frontend (`npm run build`) | compila sin errores |
 | Recorrido de interfaz (`e2e-ui`) | 34/34 (al cierre de los mínimos) |
