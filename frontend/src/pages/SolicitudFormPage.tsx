@@ -11,10 +11,26 @@ type Form = Omit<DatosSolicitud, 'area' | 'prioridad'> & { area: DatosSolicitud[
 
 const VACIO: Form = { titulo: '', descripcion: '', area: '', prioridad: '', estado: 'Pendiente' };
 
-const largo = (min: number, max: number, nombre: string) => (v: string) => {
+/** Mismos límites que valida el backend (DTO) y la base de datos. */
+const LIMITES = {
+  titulo: { min: 3, max: 120, nombre: 'El título' },
+  descripcion: { min: 10, max: 2000, nombre: 'La descripción' },
+} as const;
+
+const largo = ({ min, max, nombre }: { min: number; max: number; nombre: string }) => (v: string) => {
   const n = v.trim().length;
   return (n >= min && n <= max) || `${nombre} debe tener entre ${min} y ${max} caracteres`;
 };
+
+/** Ayuda bajo el campo: error (si hay) o el rango permitido, y el contador actual/máximo. */
+function Ayuda({ error, valor, min, max }: { error?: string; valor: string; min: number; max: number }) {
+  return (
+    <Box component="span" sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+      <span>{error ?? `Entre ${min} y ${max} caracteres`}</span>
+      <span aria-label="Caracteres usados">{`${valor.length}/${max}`}</span>
+    </Box>
+  );
+}
 
 export function SolicitudFormPage() {
   const { id } = useParams();
@@ -27,9 +43,12 @@ export function SolicitudFormPage() {
     control,
     handleSubmit,
     reset,
+    watch,
     setError: setErrorCampo,
     formState: { errors, isSubmitting },
   } = useForm<Form>({ defaultValues: VACIO });
+  const titulo = watch('titulo') ?? '';
+  const descripcion = watch('descripcion') ?? '';
 
   useEffect(() => {
     if (!id) return;
@@ -84,10 +103,10 @@ export function SolicitudFormPage() {
         label="Título"
         fullWidth
         margin="normal"
-        slotProps={{ htmlInput: { maxLength: 120 } }}
+        slotProps={{ htmlInput: { maxLength: LIMITES.titulo.max } }}
         error={!!errors.titulo}
-        helperText={errors.titulo?.message}
-        {...register('titulo', { required: 'El título es obligatorio', validate: largo(3, 120, 'El título') })}
+        helperText={<Ayuda error={errors.titulo?.message} valor={titulo} {...LIMITES.titulo} />}
+        {...register('titulo', { required: 'El título es obligatorio', validate: largo(LIMITES.titulo) })}
       />
       <TextField
         label="Descripción"
@@ -95,10 +114,10 @@ export function SolicitudFormPage() {
         multiline
         minRows={4}
         margin="normal"
-        slotProps={{ htmlInput: { maxLength: 2000 } }}
+        slotProps={{ htmlInput: { maxLength: LIMITES.descripcion.max } }}
         error={!!errors.descripcion}
-        helperText={errors.descripcion?.message}
-        {...register('descripcion', { required: 'La descripción es obligatoria', validate: largo(10, 2000, 'La descripción') })}
+        helperText={<Ayuda error={errors.descripcion?.message} valor={descripcion} {...LIMITES.descripcion} />}
+        {...register('descripcion', { required: 'La descripción es obligatoria', validate: largo(LIMITES.descripcion) })}
       />
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: editando ? '1fr 1fr 1fr' : '1fr 1fr' }, mt: 1 }}>
         <Controller
