@@ -1,0 +1,81 @@
+# Bitácora de la sesión de desarrollo
+
+Fecha: **2026-12-13** · Zona horaria: **UTC-05:00 (Colombia)**
+Herramienta: Claude Code (modelo Claude Opus) con el plugin *superpowers*.
+Las horas salen del historial de git (`git log --date=format:'%H:%M'`).
+
+## Resumen de tiempos
+
+| Tramo | Desde | Hasta | Duración |
+|---|---|---|---|
+| Análisis del enunciado y conversación de diseño (antes del spec) | — | 11:31 | — |
+| **Diseño (spec) y plan** | 11:31 | 11:36 | 5 min |
+| **Mínimos (Parte 1)**: backend, servicio de notificaciones, frontend, documentación, revisión independiente y corrección | 11:36 | 12:01 | 25 min |
+| Recorrido de interfaz en navegador real (Playwright) | 12:01 | 12:08 | 7 min |
+| **Mejoras y extras** pedidos durante la revisión | 12:08 | 13:11 | 63 min |
+| CLAUDE.md, bitácora y subida al repositorio | 13:11 | 13:15 | 4 min |
+| **Total desde el spec** | **11:31** | **13:15** | **≈ 1 h 44 min** |
+
+Los mínimos quedaron completos y verificados a las 12:08 (≈ 37 min desde el spec), muy por debajo
+del límite de 4 h. Las mejoras posteriores (≈ 1 h) caben en la hora adicional para retos.
+Pendiente del candidato: grabar el video demostrativo.
+
+## Línea de tiempo
+
+### Diseño y plan (11:31 – 11:36)
+| Hora | Commit | Trabajo |
+|---|---|---|
+| 11:33 | `fc94103` | Documento de diseño (`docs/superpowers/specs/…-design.md`), revisado por un agente "constructor" que buscó ambigüedades (se copió el contrato literal de notificaciones y se fijaron área/prioridad obligatorias) |
+| 11:34 | `38f0bf2` | `createdAt`/`updatedAt` en todas las tablas (pedido del candidato) |
+| 11:36 | `1186e6a` | Plan de implementación en 10 tareas con TDD |
+
+### Mínimos (11:36 – 12:08)
+| Hora | Commit | Trabajo |
+|---|---|---|
+| 11:44 | `ec5fbf2` | NestJS 11, entidades, migración inicial escrita a mano (enums, secuencia `SOL-001`), seed reproducible |
+| 11:45 | `39d1fe8` | Servicio de notificaciones independiente: contrato 201/400 |
+| 11:46 | `496f5c2` | Login/logout con JWT en cookie httpOnly, guard global, filtro de errores, helmet |
+| 11:47 | `a98fdee` | Análisis simulado determinista + validador |
+| 11:48 | `dd04fd9` | CRUD de solicitudes, filtros, indicadores, re-análisis |
+| 11:50 | `88f012a` | Envío de notificaciones: timeout 5 s, 502/503/504, registro de intentos |
+| 11:53 | `55b4b3b` | Frontend: login, sesión, layout |
+| 11:53 | `fe7ee97` | Listado responsive con filtros e indicadores |
+| 11:55 | `32cdccb` | Formulario, detalle, análisis, eliminación con confirmación, notificaciones |
+| 11:57 | `e8e855d`, `f3cf9c0` | README, arquitectura, plan AWS, verificación, evidencias de IA |
+| 12:01 | `c9855c6` | Corrección de la revisión independiente: `PATCH` con `null` daba 500 → 400 |
+| 12:08 | `a09ab2c` | Recorrido de interfaz en Chromium (34/34 comprobaciones) |
+
+### Mejoras y extras (12:08 – 13:11)
+| Hora | Commit | Trabajo |
+|---|---|---|
+| 12:27 | `e829a3c` | Contador de caracteres y límites visibles en el formulario |
+| 12:31 | `bd1a334` | Mensajes en español (JSON malformado, login, campos no permitidos), `PATCH` sin cambios no altera `updatedAt`, `id_externo` largo → 502, edición sin carga, detalles de UI |
+| 12:37 | `47ab330` | Límite de intentos de login por IP (429) |
+| 12:39 | `c308511` | Primera identidad visual (luego reemplazada) |
+| 12:46 | `dd03d0f` | Logo y colores reales de Alimentos Sevilla (azul `#174577`) |
+| 12:49 | `b7b81ee` | Paginación en servidor del listado |
+| 12:57 | `b043f38` | Módulo de consulta de notificaciones y menú con dos secciones |
+| 12:59 | `d0a973d`, `1ab0ad8` | Ajustes del login (tamaño del logo, panel de marca) |
+| 13:06 | `a6b9166` | Historial de cambios (auditoría): quién, qué, cuándo, antes/después |
+| 13:11 | `cd1f8f2` | Fecha `dd-mm-aaaa` en el listado |
+
+## Decisiones relevantes
+
+- **PostgreSQL local en Docker** en lugar de la base en Railway: el enunciado exige base local
+  y reconstruible por el evaluador.
+- **NestJS 11** (CommonJS + Jest) en lugar del 12 que instala la CLI por defecto (ESM + Vitest),
+  por familiaridad del candidato y compatibilidad con el CLI de TypeORM.
+- **Migraciones escritas a mano**: la generada duplicaba tipos enum compartidos.
+- **Cookie httpOnly + proxy de Vite**: un solo origen, sin CORS y sin token accesible desde JS.
+- **Historial sin FK a solicitudes**: la traza sobrevive a la eliminación.
+- **Pruebas e2e en serie**: comparten la base local.
+
+## Verificación al cierre
+
+| Suite | Resultado |
+|---|---|
+| Backend unitarias (`npm test`) | 31/31 |
+| Backend e2e (`npm run test:e2e`) | 50/50 |
+| Notificaciones (`npm test`) | 11/11 |
+| Frontend (`npm run build`) | compila sin errores |
+| Recorrido de interfaz (`e2e-ui`) | 34/34 (al cierre de los mínimos) |

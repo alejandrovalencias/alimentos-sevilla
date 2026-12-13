@@ -265,34 +265,44 @@ Checklist manual con pasos y resultados: [`docs/verificacion.md`](docs/verificac
 
 ## 9. Uso de IA
 
-Ver [`docs/evidencias-ia.md`](docs/evidencias-ia.md): herramientas, prompts relevantes, qué se
+Ver [`docs/evidencias-ia.md`](docs/evidencias-ia.md) y [`CLAUDE.md`](CLAUDE.md) (guía del repo para asistentes de IA): herramientas, prompts relevantes, qué se
 aprovechó, qué se corrigió y cómo se verificó.
 
 ## 10. Nota de cierre
 
-- **Inicio**: 2026-12-13 11:31 (UTC-05:00, Colombia)
-- **Fin**: _(completar al terminar el video)_
-- **Tiempo real invertido**: _(completar)_
-- **Funcionalidades completas**: login/logout con sesión protegida en servidor; CRUD de
-  solicitudes con confirmación al eliminar; filtros por estado, prioridad y área; indicadores
-  total/pendientes; paginación en servidor (5/10/25 por página, en la URL junto a los filtros); historial de cambios (auditoría: quién creó, editó, eliminó,
-  re-analizó o notificó, con valores antes/después, visible con el botón *Historial* en el
-  listado y en el detalle); menú con dos
-  secciones (Solicitudes y Notificaciones) y consulta de solo lectura del historial de
-  notificaciones con indicadores (envíos, enviadas, fallidas), filtro por resultado y paginación; estados de carga, error y lista vacía; interfaz responsive (tabla en
-  escritorio, tarjetas en móvil); análisis IA simulado validado, guardado, visible en el detalle
-  con etiqueta "Simulado", re-analizar y aplicar sugerencia con confirmación explícita; servicio
-  de notificaciones independiente con 201/400, timeout de 5 s, registro de intentos y
-  reintento manual; migraciones, seed reproducible y reinicio de datos; pruebas unitarias, e2e de API y recorrido de interfaz en navegador real.
-- **Limitaciones conocidas**: el contador `NOT-xxx` es en memoria (se reinicia con el servicio);
-  las pruebas e2e usan la base local de desarrollo (crean y borran sus propios datos); sin
-  paginación; un solo rol; `migration:generate` muestra diferencias cosméticas de nombres de
-  constraints porque la migración inicial se escribió a mano.
-- **Pendientes / retos opcionales**: proveedor OpenAI real (`AI_MODE=openai`), servidor MCP y
-  docker-compose completo.
-- **Código reutilizado**: plantillas oficiales de `@nestjs/cli@11` (`nest new`) y
-  `create-vite` (`react-ts`); sin otro código previo.
-- **Decisiones para respetar el tiempo**: análisis por reglas en lugar de modelo; un solo
-  `.env` en la raíz; proxy de Vite para evitar configurar CORS; Postgres en Docker en lugar de
-  instalación local; pruebas automatizadas centradas en validación, acceso y fallos de
-  integración.
+- **Inicio** (spec): 2026-12-13 11:31 (UTC-05:00, Colombia)
+- **Mínimos completos y verificados**: 12:08 (≈ 37 min)
+- **Fin del desarrollo** (mejoras incluidas): 13:15 (≈ 1 h 44 min en total)
+- **Video demostrativo**: _(pendiente de grabar; añadir enlace)_
+- Detalle por commit: [`docs/bitacora-sesion.md`](docs/bitacora-sesion.md).
+
+**Funcionalidades completas (mínimos)**: login/logout con sesión protegida en servidor; CRUD
+de solicitudes con confirmación al eliminar; filtros por estado, prioridad y área; indicadores
+total/pendientes; estados de carga, error y lista vacía; interfaz responsive (tabla en
+escritorio, tarjetas en móvil); análisis IA simulado validado, guardado, visible en el detalle
+con etiqueta "Simulado", re-analizar y aplicar sugerencia con confirmación explícita; servicio
+de notificaciones independiente con 201/400, timeout de 5 s, registro de intentos y reintento
+manual; migraciones, seed reproducible y reinicio de datos; pruebas unitarias, e2e de API y
+recorrido de interfaz en navegador real.
+
+**Extras implementados**: paginación en servidor (5/10/25 por página, en la URL junto a los
+filtros); historial de cambios (auditoría: quién creó, editó, eliminó, re-analizó o notificó,
+con valores antes/después, botón *Historial* en el listado y el detalle); menú con dos
+secciones y consulta de solo lectura de notificaciones (indicadores, filtro, paginación);
+límite de intentos de login (429); contador de caracteres en el formulario; identidad visual
+de Alimentos Sevilla.
+
+**Limitaciones conocidas**: el contador `NOT-xxx` es en memoria (se reinicia con el servicio);
+las pruebas e2e usan la base local de desarrollo (crean y borran sus propios datos y se
+ejecutan en serie); un solo rol; `migration:generate` muestra diferencias cosméticas de
+nombres de constraints porque las migraciones se escribieron a mano.
+
+**Pendientes / retos opcionales**: proveedor OpenAI real (`AI_MODE=openai`), servidor MCP y
+docker-compose completo.
+
+**Código reutilizado**: plantillas oficiales de `@nestjs/cli@11` (`nest new`) y `create-vite`
+(`react-ts`); sin otro código previo.
+
+**Decisiones para respetar el tiempo**: análisis por reglas en lugar de modelo; un solo `.env`
+en la raíz; proxy de Vite para evitar configurar CORS; Postgres en Docker; pruebas
+automatizadas centradas en validación, acceso y fallos de integración.
