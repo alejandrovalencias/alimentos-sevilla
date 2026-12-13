@@ -1,11 +1,12 @@
 import { Body, Controller, Get, HttpCode, Post, Res } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { CookieOptions, Response } from 'express';
+import type { CookieOptions, Response } from 'express';
 import { COOKIE_SESION } from './auth.constants';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { Public } from './public.decorator';
-import { UsuarioActual, UsuarioSesion } from './usuario-actual.decorator';
+import { UsuarioActual } from './usuario-actual.decorator';
+import type { UsuarioSesion } from './usuario-actual.decorator';
 
 const OCHO_HORAS_MS = 8 * 60 * 60 * 1000;
 

@@ -4,7 +4,9 @@ import { AppDataSource } from './data-source';
 import { Usuario } from '../usuarios/usuario.entity';
 import { Solicitud } from '../solicitudes/solicitud.entity';
 import { AnalisisIa } from '../analisis/analisis.entity';
-import { Area, Categoria, Estado, Prioridad } from '../common/catalogos';
+import { Area, Estado, Prioridad } from '../common/catalogos';
+import { SimuladoProvider } from '../analisis/providers/simulado.provider';
+import { validarAnalisis } from '../analisis/validar-analisis';
 
 /** Solicitudes ficticias: cubren las 4 áreas, los 3 estados y las 3 prioridades. */
 const SOLICITUDES: Array<Pick<Solicitud, 'titulo' | 'descripcion' | 'area' | 'estado' | 'prioridad'>> = [
@@ -59,6 +61,7 @@ async function seed(): Promise<void> {
     throw new Error('Faltan SEED_DEMO_EMAIL / SEED_DEMO_PASSWORD en el .env');
   }
 
+  const simulado = new SimuladoProvider();
   await AppDataSource.initialize();
   try {
     await AppDataSource.transaction(async (m) => {
@@ -75,16 +78,17 @@ async function seed(): Promise<void> {
 
       for (const datos of SOLICITUDES) {
         const s = await m.save(m.create(Solicitud, { ...datos, creadoPorId: usuario.id }));
+        const r = validarAnalisis(await simulado.analizar(datos.titulo, datos.descripcion));
         await m.save(
           m.create(AnalisisIa, {
             solicitudId: s.id,
-            categoria: Categoria.ConsultaGeneral,
-            area: datos.area,
-            prioridad: datos.prioridad,
-            impacto: 'Por determinar',
-            accionRecomendada: 'Revisar la solicitud',
-            origen: 'simulado',
-            modelo: null,
+            categoria: r.categoria,
+            area: r.area,
+            prioridad: r.prioridad,
+            impacto: r.impacto,
+            accionRecomendada: r.accion_recomendada,
+            origen: simulado.origen,
+            modelo: simulado.modelo,
           }),
         );
       }
