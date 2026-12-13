@@ -7,6 +7,8 @@ import { loadEnv } from '../src/config/load-env';
 
 // Las suites hacen muchos logins seguidos: límite alto salvo que una prueba fije otro.
 process.env.LOGIN_MAX_INTENTOS = '1000';
+// Las pruebas nunca llaman a un modelo real (sin coste ni dependencia de internet).
+process.env.AI_MODE = 'simulado';
 loadEnv();
 
 export const DEMO = {

@@ -61,8 +61,11 @@ Usuario demo: `demo@sevilla.local` / `Demo1234!` (de `SEED_DEMO_*` en `.env`).
   `ValidateIf(v !== undefined)`, no `@IsOptional`.
 - **Errores**: `HttpExceptionFilter` devuelve `{ statusCode, error, message, detalles? }` en
   español y nunca trazas.
-- **Análisis IA**: interfaz `AnalisisProvider` (token `ANALISIS_PROVIDER`); activo
-  `SimuladoProvider`. Toda salida pasa por `validarAnalisis` antes de guardarse. El análisis
+- **Análisis IA**: interfaz `AnalisisProvider` (token `ANALISIS_PROVIDER`). `AI_MODE=simulado`
+  (por defecto) usa `SimuladoProvider`; `AI_MODE=openai` + `OPENAI_API_KEY` usa `OpenAIProvider`
+  (API Responses, esquema estricto, texto del usuario delimitado como datos) con el simulado
+  como respaldo (`ANALISIS_RESPALDO`). Las pruebas fuerzan `AI_MODE=simulado`. **Nunca** poner
+  una clave en `.env.example`, código o logs. Toda salida pasa por `validarAnalisis` antes de guardarse. El análisis
   **solo sugiere**: nunca modifica la solicitud.
 - **Notificaciones**: `NotificacionesClient` (axios, timeout 5000 ms, valida la respuesta) →
   502/503/504 según el fallo. Cada intento se guarda (`enviada`/`fallida`) **antes** de responder.

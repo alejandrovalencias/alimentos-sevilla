@@ -11,6 +11,7 @@ export interface ResultadoAnalisis {
 }
 
 export const ANALISIS_PROVIDER = Symbol('ANALISIS_PROVIDER');
+export const ANALISIS_RESPALDO = Symbol('ANALISIS_RESPALDO');
 
 /** Punto de extensión: simulado (por defecto) u OpenAI (Parte 2). */
 export interface AnalisisProvider {

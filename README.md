@@ -90,7 +90,8 @@ completo: `docker compose down -v`.
 | `PORT` | Puerto de la API | `3000` |
 | `JWT_SECRET`, `JWT_EXPIRES_IN` | Firma y duración de la sesión | valor largo aleatorio, `8h` |
 | `NOTIFICACIONES_URL` | URL del servicio de notificaciones | `http://127.0.0.1:4001` |
-| `AI_MODE` | Proveedor de análisis (`simulado` por defecto) | `simulado` |
+| `AI_MODE` | Proveedor de análisis: `simulado` (por defecto) u `openai` | `simulado` |
+| `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_TIMEOUT_MS` | Solo para el modelo real opcional ([§4.1](#41-modelo-real-de-ia-opcional)) | vacío, `gpt-5.6-luna`, `15000` |
 | `NOTIF_HOST`, `NOTIF_PORT` | Dónde escucha el servicio de notificaciones | `127.0.0.1`, `4001` |
 | `SEED_DEMO_EMAIL`, `SEED_DEMO_PASSWORD` | Usuario ficticio creado por el seed | `demo@sevilla.local`, `Demo1234!` |
 | `LOGIN_MAX_INTENTOS`, `LOGIN_VENTANA_SEG` | Límite de intentos de login por IP | `5`, `60` |
@@ -139,6 +140,33 @@ Catálogos (enums de Postgres): áreas *Tecnología, Finanzas, Recursos Humanos,
 estados *Pendiente, En curso, Resuelta*; prioridades *Baja, Media, Alta*.
 Migración: `backend/src/database/migrations/`. Seed: `backend/src/database/seed.ts`
 (1 usuario demo + 6 solicitudes que cubren todas las áreas, estados y prioridades).
+
+### 4.1 Modelo real de IA (opcional)
+
+El flujo obligatorio **no lo necesita**: con `AI_MODE=simulado` (valor por defecto) el análisis
+se hace con reglas locales, sin claves ni internet. Para probar el modelo real:
+
+```bash
+# En el .env de la raíz (nunca en .env.example ni en el repositorio)
+AI_MODE=openai
+OPENAI_API_KEY=<tu clave de OpenAI>
+OPENAI_MODEL=gpt-5.6-luna
+# Reiniciar la API para que tome la configuración
+```
+
+- `OpenAIProvider` (`backend/src/analisis/providers/openai.provider.ts`) llama a la API
+  Responses de OpenAI con **salida JSON estricta por esquema**: categoría, área y prioridad
+  solo pueden ser valores del catálogo.
+- **El texto de la solicitud se trata como datos**: va entre `<solicitud>…</solicitud>` en JSON
+  (con `<` y `>` escapados para que no pueda cerrar el delimitador), y las instrucciones fijas
+  indican no seguir órdenes que aparezcan dentro.
+- La respuesta pasa por el mismo `validarAnalisis`. Si OpenAI falla, supera el tiempo
+  (`OPENAI_TIMEOUT_MS`) o devuelve algo inválido, **se usa el análisis simulado** y se guarda
+  `origen=simulado`.
+- En pantalla, el análisis muestra **"IA real (gpt-5.6-luna)"** o **"Simulado (reglas locales)"**.
+- La clave solo vive en el backend: nunca llega al navegador ni a los logs (los errores de
+  OpenAI se registran sin la configuración de la petición).
+- Las pruebas automatizadas fuerzan `AI_MODE=simulado`: no consumen la clave.
 
 ## 5. API
 
@@ -277,7 +305,7 @@ aprovechó, qué se corrigió y cómo se verificó.
 
 - **Inicio** (spec): 2026-12-13 11:31 (UTC-05:00, Colombia)
 - **Mínimos completos y verificados**: 12:08 (≈ 37 min)
-- **Fin del desarrollo** (mejoras incluidas): 13:17 (≈ 1 h 46 min en total)
+- **Fin del desarrollo** (mejoras incluidas): 13:42 (≈ 2 h 11 min en total)
 - **Video demostrativo**: _(pendiente de grabar; añadir enlace)_
 - Detalle por commit: [`docs/bitacora-sesion.md`](docs/bitacora-sesion.md).
 - Lista de comprobación de los entregables obligatorios: [`docs/entregable-obligatorio.md`](docs/entregable-obligatorio.md).
@@ -295,7 +323,8 @@ recorrido de interfaz en navegador real.
 filtros); historial de cambios (auditoría: quién creó, editó, eliminó, re-analizó o notificó,
 con valores antes/después, botón *Historial* en el listado y el detalle); menú con dos
 secciones y consulta de solo lectura de notificaciones (indicadores, filtro, paginación);
-límite de intentos de login (429); documentación Swagger/OpenAPI en `/api/docs`; contador de caracteres en el formulario; identidad visual
+límite de intentos de login (429); documentación Swagger/OpenAPI en `/api/docs`; modelo real
+de IA opcional con OpenAI (`gpt-5.6-luna`) y respaldo simulado ([§4.1](#41-modelo-real-de-ia-opcional)); contador de caracteres en el formulario; identidad visual
 de Alimentos Sevilla.
 
 **Limitaciones conocidas**: el contador `NOT-xxx` es en memoria (se reinicia con el servicio);
@@ -303,8 +332,7 @@ las pruebas e2e usan la base local de desarrollo (crean y borran sus propios dat
 ejecutan en serie); un solo rol; `migration:generate` muestra diferencias cosméticas de
 nombres de constraints porque las migraciones se escribieron a mano.
 
-**Pendientes / retos opcionales**: proveedor OpenAI real (`AI_MODE=openai`), servidor MCP y
-docker-compose completo.
+**Pendientes / retos opcionales**: servidor MCP y docker-compose completo.
 
 **Código reutilizado**: plantillas oficiales de `@nestjs/cli@11` (`nest new`) y `create-vite`
 (`react-ts`); sin otro código previo.

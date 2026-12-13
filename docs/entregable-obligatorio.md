@@ -51,7 +51,7 @@ Revisión punto por punto de la **sección 6 del enunciado** contra lo que conti
 | Iniciar y detener el servicio simulado | ✅ | [README › Iniciar y detener el servicio de notificaciones](../README.md#iniciar-y-detener-el-servicio-de-notificaciones) |
 | Puertos y configuración local | ✅ | [README (tabla inicial)](../README.md) y [§3](../README.md#3-variables-de-entorno-env): 5173, 3000, 4001, 5432 |
 | Flujo obligatorio sin cuentas externas ni claves | ✅ | Todo local (Docker + Node); análisis simulado con `AI_MODE=simulado` por defecto |
-| Modelo real documentado por separado | ➖ | No se integró un modelo real (opcional) |
+| Modelo real documentado por separado | ✅ | [README §4.1 Modelo real de IA (opcional)](../README.md#41-modelo-real-de-ia-opcional) (`AI_MODE=openai`, por defecto `simulado`) |
 
 ## 3. Base de datos
 
@@ -109,7 +109,7 @@ Revisión punto por punto de la **sección 6 del enunciado** contra lo que conti
 | API simulada: 400 | ✅ | [`docs/verificacion.md`](verificacion.md), paso 12, y [`docs/peticiones.http`](peticiones.http) |
 | API simulada: servicio detenido | ✅ | [`docs/verificacion.md`](verificacion.md), paso 13 |
 | Reintento exitoso tras reiniciar el servicio | ✅ | [`docs/verificacion.md`](verificacion.md), paso 14 |
-| Pruebas con IA real identificadas | ✅ | [`docs/verificacion.md`](verificacion.md): "No se realizaron pruebas con un modelo de IA real" |
+| Pruebas con IA real identificadas | ✅ | [`docs/verificacion.md` › Prueba opcional con IA real](verificacion.md#prueba-opcional-con-ia-real-openai) |
 
 ## 8. Video demostrativo
 

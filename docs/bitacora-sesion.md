@@ -15,7 +15,8 @@ Las horas salen del historial de git (`git log --date=format:'%H:%M'`).
 | **Mejoras y extras** pedidos durante la revisión | 12:08 | 13:11 | 63 min |
 | CLAUDE.md, bitácora y subida al repositorio | 13:11 | 13:15 | 4 min |
 | Documentación Swagger y segunda subida | 13:15 | 13:17 | 2 min |
-| **Total desde el spec** | **11:31** | **13:17** | **≈ 1 h 46 min** |
+| Lista de entregables y modelo real de IA (OpenAI) | 13:17 | 13:42 | 25 min |
+| **Total desde el spec** | **11:31** | **13:42** | **≈ 2 h 11 min** |
 
 Los mínimos quedaron completos y verificados a las 12:08 (≈ 37 min desde el spec), muy por debajo
 del límite de 4 h. Las mejoras posteriores (≈ 1 h) caben en la hora adicional para retos.
@@ -60,7 +61,9 @@ Pendiente del candidato: grabar el video demostrativo.
 | 13:06 | `a6b9166` | Historial de cambios (auditoría): quién, qué, cuándo, antes/después |
 | 13:11 | `cd1f8f2` | Fecha `dd-mm-aaaa` en el listado |
 | 13:15 | `4e0fd21` | CLAUDE.md, bitácora y primera subida a GitHub |
-| 13:17 | — | Documentación de la API con Swagger/OpenAPI (`/api/docs`) y segunda subida |
+| 13:17 | `e09e613` | Documentación de la API con Swagger/OpenAPI (`/api/docs`) y segunda subida |
+| 13:27 | `1b561eb` | Lista de comprobación de entregables obligatorios |
+| 13:42 | — | Modelo real de IA opcional: OpenAI `gpt-5.6-luna` con respaldo simulado |
 
 ## Decisiones relevantes
 
@@ -77,7 +80,7 @@ Pendiente del candidato: grabar el video demostrativo.
 
 | Suite | Resultado |
 |---|---|
-| Backend unitarias (`npm test`) | 31/31 |
+| Backend unitarias (`npm test`) | 41/41 |
 | Backend e2e (`npm run test:e2e`) | 55/55 |
 | Notificaciones (`npm test`) | 11/11 |
 | Frontend (`npm run build`) | compila sin errores |
