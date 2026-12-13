@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { Rol } from '../common/catalogos';
 import { CrearUsuarioDto } from './dto/crear-usuario.dto';
@@ -33,5 +33,11 @@ export class UsuariosService {
       passwordHash: await bcrypt.hash(dto.password, 10),
     });
     return aRespuesta(u);
+  }
+
+  /** Un administrador asigna una contraseña nueva (p. ej. si el usuario la perdió). */
+  async cambiarPassword(id: string, password: string): Promise<void> {
+    const ok = await this.repo.actualizarPassword(id, await bcrypt.hash(password, 10));
+    if (!ok) throw new NotFoundException('Usuario no encontrado');
   }
 }

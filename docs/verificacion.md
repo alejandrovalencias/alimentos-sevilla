@@ -7,7 +7,7 @@ Requisitos: `docker compose up -d postgres`, migraciones y seed aplicados.
 | Comando | Cubre | Resultado (2026-12-13) |
 |---|---|---|
 | `cd backend && npm test` | Análisis simulado (reglas, tildes, determinismo, HTML), validador de análisis (estructura, catálogos, longitudes), cliente de notificaciones contra servidores HTTP reales (201, cuerpo malformado, 200≠201, id > 40 caracteres, 400, servicio detenido, timeout), servicio de notificaciones (registro `enviada`/`fallida` y código HTTP por tipo de fallo) | 50/50 ✔ |
-| `cd backend && npm run test:e2e` (69/69 con roles) | Login/logout/me, cookie httpOnly, 401 sin sesión o con cookie manipulada, CRUD completo, filtros, indicadores, validación (espacios, longitudes, catálogo, campos no permitidos), id no uuid → 400, inexistente → 404, HTML guardado literal, PATCH con null → 400, PATCH sin cambios no altera updatedAt, JSON malformado y campos no permitidos con mensaje en español, límite de intentos de login (429), paginación (tamaño por defecto, páginas consecutivas, total con filtros, página fuera de rango, valores inválidos → 400), consulta de notificaciones (401 sin sesión, orden, filtro por resultado, indicadores, solo lectura), historial de cambios (usuario, solo campos modificados, PATCH sin cambios no deja traza, traza conservada tras eliminar), documentación OpenAPI (todos los endpoints con resumen, cookie de sesión, errores documentados, DTO) | 57/57 ✔ |
+| `cd backend && npm run test:e2e` (74/74 con roles) | Login/logout/me, cookie httpOnly, 401 sin sesión o con cookie manipulada, CRUD completo, filtros, indicadores, validación (espacios, longitudes, catálogo, campos no permitidos), id no uuid → 400, inexistente → 404, HTML guardado literal, PATCH con null → 400, PATCH sin cambios no altera updatedAt, JSON malformado y campos no permitidos con mensaje en español, límite de intentos de login (429), paginación (tamaño por defecto, páginas consecutivas, total con filtros, página fuera de rango, valores inválidos → 400), consulta de notificaciones (401 sin sesión, orden, filtro por resultado, indicadores, solo lectura), historial de cambios (usuario, solo campos modificados, PATCH sin cambios no deja traza, traza conservada tras eliminar), documentación OpenAPI (todos los endpoints con resumen, cookie de sesión, errores documentados, DTO) | 57/57 ✔ |
 | `cd notificaciones && npm test` | Contrato: 201 con ids incrementales, 400 `datos_invalidos` por cada campo, JSON malformado, cuerpo no JSON | 11/11 ✔ |
 
 ## Recorrido de interfaz en navegador real (Playwright + Chromium)
@@ -99,6 +99,8 @@ responde 503 ("no está disponible") o 504 ("no respondió en 5 segundos"), siem
 | Navegador como **admin**: pestaña *Usuarios*, alta con validación, "Administrador" en la barra, botón *Eliminar* visible | ✔ |
 | Navegador como **usuario** (`operador@sevilla.local`): sin pestaña *Usuarios*, `/usuarios` redirige, sin botón *Eliminar*, `GET /api/usuarios` → 403 | ✔ |
 | Migración: los usuarios existentes pasan a `admin`; el seed crea admin + usuario | ✔ |
+| Cambio de contraseña por el admin (e2e, 5): rol `usuario` → 403; contraseña corta o sin números → 400; id inválido → 400; inexistente → 404; tras el cambio, la vieja → 401 y la nueva entra | 5/5 ✔ |
+| Navegador: botón *Cambiar contraseña* por usuario, confirmación distinta → "Las contraseñas no coinciden", cambio aplicado, login con la vieja rechazado y con la nueva OK | ✔ |
 
 ## Servidor MCP
 

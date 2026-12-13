@@ -102,6 +102,48 @@ describe('Roles y gestión de usuarios (e2e)', () => {
     expect((await http().delete(`/api/solicitudes/${c.body.id}`).set('Cookie', admin)).status).toBe(204);
   });
 
+  describe('cambio de contraseña por el admin', () => {
+    let idNormal: string;
+    beforeAll(async () => {
+      const lista = await http().get('/api/usuarios').set('Cookie', admin);
+      idNormal = lista.body.find((u: { email: string }) => u.email === NORMAL.email).id;
+    });
+
+    it('rol "usuario" no puede cambiar contraseñas (403)', async () => {
+      const r = await http().patch(`/api/usuarios/${idNormal}/password`).set('Cookie', normal).send({ password: 'OtraClave123' });
+      expect(r.status).toBe(403);
+    });
+
+    it.each([
+      ['corta', 'Ab1'],
+      ['sin números', 'SoloLetrasAqui'],
+    ])('contraseña %s → 400', async (_c, password) => {
+      const r = await http().patch(`/api/usuarios/${idNormal}/password`).set('Cookie', admin).send({ password });
+      expect(r.status).toBe(400);
+      expect(r.body.detalles[0].campo).toBe('password');
+    });
+
+    it('id no uuid → 400; usuario inexistente → 404', async () => {
+      expect((await http().patch('/api/usuarios/abc/password').set('Cookie', admin).send({ password: 'NuevaClave123' })).status).toBe(400);
+      const r = await http()
+        .patch('/api/usuarios/00000000-0000-4000-8000-000000000000/password')
+        .set('Cookie', admin)
+        .send({ password: 'NuevaClave123' });
+      expect(r.status).toBe(404);
+      expect(r.body.message).toBe('Usuario no encontrado');
+    });
+
+    it('admin cambia la contraseña: la vieja deja de servir y la nueva entra', async () => {
+      const r = await http().patch(`/api/usuarios/${idNormal}/password`).set('Cookie', admin).send({ password: 'NuevaClave123' });
+      expect(r.status).toBe(204);
+      const vieja = await http().post('/api/auth/login').send({ email: NORMAL.email, password: NORMAL.password });
+      expect(vieja.status).toBe(401);
+      const nueva = await http().post('/api/auth/login').send({ email: NORMAL.email, password: 'NuevaClave123' });
+      expect(nueva.status).toBe(200);
+      expect(nueva.body.usuario.rol).toBe('usuario');
+    });
+  });
+
   it('sin sesión → 401 en /usuarios', async () => {
     expect((await http().get('/api/usuarios')).status).toBe(401);
   });

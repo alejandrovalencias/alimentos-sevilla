@@ -28,6 +28,12 @@ export class UsuariosRepository {
     return this.repo.save(this.repo.create(datos));
   }
 
+  /** Reemplaza el hash de la contraseña. Devuelve false si el usuario no existe. */
+  async actualizarPassword(id: string, passwordHash: string): Promise<boolean> {
+    const r = await this.repo.update({ id }, { passwordHash });
+    return (r.affected ?? 0) > 0;
+  }
+
   /** Todos los usuarios (sin hash: la columna tiene select: false), por nombre. */
   listar(): Promise<Usuario[]> {
     return this.repo.find({ order: { nombre: 'ASC' } });

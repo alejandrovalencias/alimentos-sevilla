@@ -22,7 +22,8 @@ Las horas salen del historial de git (`git log --date=format:'%H:%M'`).
 | Docker (BD inexistente) y servidor MCP (reto) | 14:08 | 14:27 | 19 min |
 | Evidencia MCP, verificación desde clon limpio y documentación final | 14:27 | 15:00 | 33 min |
 | Roles y gestión de usuarios (extra) | 15:00 | 15:11 | 11 min |
-| **Total desde el spec** | **11:31** | **15:11** | **≈ 3 h 40 min** |
+| Cambio de contraseña por el admin | 15:11 | 15:21 | 10 min |
+| **Total desde el spec** | **11:31** | **15:21** | **≈ 3 h 50 min** |
 
 Los mínimos quedaron completos y verificados a las 12:08 (≈ 37 min desde el spec), muy por debajo
 del límite de 4 h. Las mejoras posteriores (≈ 1 h) caben en la hora adicional para retos.
@@ -79,7 +80,8 @@ Pendiente del candidato: grabar el video demostrativo.
 | 14:49 | `c807cb4` | Evidencia MCP desde Claude Code (registro, consulta y acceso denegado) |
 | 14:59 | — | Verificación desde un clon limpio de GitHub: instalación, BD desde cero, todas las suites, app completa e imágenes Docker |
 | 15:00 | `97610db` | Actualización de bitácora, verificación y nota de cierre |
-| 15:11 | — | Roles admin/usuario y gestión de usuarios (migración, guard, pestaña Usuarios) |
+| 15:11 | `fdd2433` | Roles admin/usuario y gestión de usuarios (migración, guard, pestaña Usuarios) |
+| 15:21 | — | El admin puede cambiar la contraseña de cualquier usuario |
 
 ## Decisiones relevantes
 
@@ -97,7 +99,7 @@ Pendiente del candidato: grabar el video demostrativo.
 | Suite | Resultado |
 |---|---|
 | Backend unitarias (`npm test`) | 50/50 |
-| Backend e2e (`npm run test:e2e`) | 69/69 |
+| Backend e2e (`npm run test:e2e`) | 74/74 |
 | Notificaciones (`npm test`) | 11/11 |
 | Frontend (`npm run build`) | compila sin errores |
 | MCP (`npm test`) | 9/9 |

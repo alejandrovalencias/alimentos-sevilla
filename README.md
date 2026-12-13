@@ -61,7 +61,7 @@ Abrir **http://localhost:5173** e iniciar sesión con un usuario de demostració
 
 | Rol | Email | Contraseña | Puede |
 |---|---|---|---|
-| **Administrador** | `demo@sevilla.local` | `Demo1234!` | todo, incluido **eliminar** solicitudes y **gestionar usuarios** (pestaña *Usuarios*) |
+| **Administrador** | `demo@sevilla.local` | `Demo1234!` | todo, incluido **eliminar** solicitudes y **gestionar usuarios** (pestaña *Usuarios*: crear y **cambiar contraseñas**) |
 | **Usuario** | `operador@sevilla.local` | `Operador123` | ver, crear, editar, re-analizar y notificar; **no** elimina ni gestiona usuarios |
 
 Vienen de `SEED_DEMO_*` (admin) y `SEED_USUARIO_*` (usuario) del `.env`; para usar otro
@@ -229,6 +229,7 @@ salvo `login`/`logout` exigen la cookie de sesión `access_token` (JWT, httpOnly
 | GET | `/notificaciones/indicadores` | 200 `{total, enviadas, fallidas}` | 401 |
 | GET | `/usuarios` | 200 lista de usuarios sin contraseñas (**solo admin**) | 401, 403 |
 | POST | `/usuarios` | 201 `{id, email, nombre, rol, createdAt}` (**solo admin**; contraseña con bcrypt) | 400, 401, 403, 409 email repetido |
+| PATCH | `/usuarios/:id/password` | 204 (**solo admin**): asigna una contraseña nueva si el usuario la perdió | 400, 401, 403, 404 |
 | GET | `/analisis/modo` | 200 `{modo: "openai" \| "simulado", modelo}` (modo de IA activo; nunca la clave) | 401 |
 | POST | `/solicitudes/:id/notificaciones` | 201 `{id_externo, estado, notificacion}` | 404, 502 respuesta inválida/rechazada, 503 servicio caído, 504 sin respuesta en 5 s |
 
@@ -355,7 +356,7 @@ aprovechó, qué se corrigió y cómo se verificó.
 
 - **Inicio** (spec): 2026-12-13 11:31 (UTC-05:00, Colombia)
 - **Mínimos completos y verificados**: 12:08 (≈ 37 min)
-- **Fin del desarrollo** (mejoras incluidas): 15:11 (≈ 3 h 40 min en total; límite del enunciado: 4 h + 1 h de retos)
+- **Fin del desarrollo** (mejoras incluidas): 15:21 (≈ 3 h 50 min en total; límite del enunciado: 4 h + 1 h de retos)
 - **Video demostrativo**: _(pendiente de grabar; añadir enlace)_
 - Detalle por commit: [`docs/bitacora-sesion.md`](docs/bitacora-sesion.md).
 - Lista de comprobación de los entregables obligatorios: [`docs/entregable-obligatorio.md`](docs/entregable-obligatorio.md).

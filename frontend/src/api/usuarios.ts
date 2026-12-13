@@ -8,3 +8,7 @@ export async function listarUsuarios(): Promise<UsuarioListado[]> {
 export async function crearUsuario(d: NuevoUsuario): Promise<UsuarioListado> {
   return (await api.post<UsuarioListado>('/usuarios', d)).data;
 }
+
+export async function cambiarPassword(id: string, password: string): Promise<void> {
+  await api.patch(`/usuarios/${id}/password`, { password });
+}

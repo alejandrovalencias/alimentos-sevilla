@@ -68,7 +68,7 @@ Usuarios demo: admin `demo@sevilla.local` / `Demo1234!` (`SEED_DEMO_*`) y usuari
   TypeORM. Los servicios dependen de esos repositorios, no del ORM.
 - **Roles**: `admin` | `usuario` (columna `usuarios.rol`, catálogo `Rol`). El rol va en el JWT;
   `@Roles(Rol.Admin)` + el mismo `JwtAuthGuard` → 403. Solo admin: eliminar solicitudes y
-  `GET/POST /api/usuarios`. El frontend oculta esas opciones (`SoloAdmin`, `esAdmin`).
+  `GET/POST /api/usuarios` y `PATCH /api/usuarios/:id/password` (restablecer contraseña). El frontend oculta esas opciones (`SoloAdmin`, `esAdmin`).
 - **Auth**: JWT en cookie `httpOnly` (`access_token`). `JwtAuthGuard` es global; las rutas
   públicas llevan `@Public()`. El usuario se obtiene con `@UsuarioActual()`, **nunca del body**.
   Login limitado por IP con `@nestjs/throttler` (`LOGIN_MAX_INTENTOS`, `LOGIN_VENTANA_SEG`).

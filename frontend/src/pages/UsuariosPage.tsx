@@ -1,9 +1,11 @@
+import KeyIcon from '@mui/icons-material/Key';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import {
   Alert,
   Box,
   Button,
   Card,
+  CardActions,
   CardContent,
   Chip,
   CircularProgress,
@@ -22,6 +24,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { mensajeError } from '../api/client';
 import { listarUsuarios } from '../api/usuarios';
+import { CambiarPasswordDialog } from '../components/CambiarPasswordDialog';
 import { NuevoUsuarioDialog } from '../components/NuevoUsuarioDialog';
 import { NOMBRE_ROL } from '../types';
 import type { Rol, UsuarioListado } from '../types';
@@ -39,6 +42,12 @@ export function UsuariosPage() {
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [nuevo, setNuevo] = useState(false);
+  const [clavePara, setClavePara] = useState<UsuarioListado | null>(null);
+  const botonClave = (u: UsuarioListado) => (
+    <Button size="small" startIcon={<KeyIcon />} onClick={() => setClavePara(u)} aria-label={`Cambiar contraseña de ${u.email}`}>
+      Cambiar contraseña
+    </Button>
+  );
 
   const cargar = useCallback(async () => {
     setError(null);
@@ -108,6 +117,7 @@ export function UsuariosPage() {
                   Creado {fechaHoraCorta(u.createdAt)}
                 </Typography>
               </CardContent>
+              <CardActions sx={{ pt: 0, px: 2, pb: 1.5 }}>{botonClave(u)}</CardActions>
             </Card>
           ))}
         </Stack>
@@ -120,6 +130,7 @@ export function UsuariosPage() {
                 <TableCell>Email</TableCell>
                 <TableCell>Rol</TableCell>
                 <TableCell>Creado</TableCell>
+                <TableCell align="right">Acciones</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -131,6 +142,9 @@ export function UsuariosPage() {
                     <RolChip rol={u.rol} />
                   </TableCell>
                   <TableCell sx={{ whiteSpace: 'nowrap' }}>{fechaHoraCorta(u.createdAt)}</TableCell>
+                  <TableCell align="right" sx={{ py: 0.5 }}>
+                    {botonClave(u)}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -138,6 +152,14 @@ export function UsuariosPage() {
         </TableContainer>
       )}
 
+      <CambiarPasswordDialog
+        usuario={clavePara}
+        onCerrar={() => setClavePara(null)}
+        onCambiada={(email) => {
+          setClavePara(null);
+          setAviso(`Contraseña de ${email} actualizada.`);
+        }}
+      />
       <NuevoUsuarioDialog
         abierto={nuevo}
         onCerrar={() => setNuevo(false)}
