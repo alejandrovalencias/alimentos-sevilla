@@ -1,5 +1,9 @@
 # Alimentos Sevilla — Sistema inteligente de gestión de solicitudes
 
+> El logo y el nombre de Alimentos Sevilla son propiedad de la empresa y se usan solo como
+> ambientación de esta prueba técnica (`frontend/public/marca/`). La paleta de la interfaz se
+> tomó del logo (azul `#174577` con blanco).
+
 Aplicación web para registrar y gestionar solicitudes internas con **análisis de IA simulado**
 (reglas locales deterministas) y envío HTTP a un **servicio de notificaciones independiente**.
 Todo corre en local; no requiere cuentas, claves ni servicios externos.

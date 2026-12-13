@@ -20,7 +20,7 @@ export function Layout() {
       <AppBar position="sticky" elevation={0} color="primary" sx={{ borderBottom: '3px solid', borderBottomColor: 'secondary.main' }}>
         <Toolbar sx={{ gap: 1, minHeight: { xs: 60, sm: 68 } }}>
           <Box component={RouterLink} to="/solicitudes" aria-label="Ir al listado de solicitudes" sx={{ flexGrow: 1, textDecoration: 'none' }}>
-            <Marca />
+            <Marca alto={movil ? 32 : 40} conSubtitulo />
           </Box>
           {!movil && (
             <Typography variant="body2" sx={{ opacity: 0.9, mr: 1 }}>

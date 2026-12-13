@@ -4,8 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { mensajeError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
-import { Espiga } from '../components/Marca';
-import { marca } from '../theme';
+import { LOGO_BLANCO, marca } from '../theme';
 
 interface Form {
   email: string;
@@ -41,40 +40,24 @@ export function LoginPage() {
       {/* Panel de marca */}
       <Box
         sx={{
-          bgcolor: marca.oliva,
+          bgcolor: marca.azul,
           color: '#fff',
           px: { xs: 3, sm: 6, md: 8 },
-          py: { xs: 3.5, md: 8 },
+          py: { xs: 3, md: 8 },
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: { xs: 'flex-start', md: 'space-between' },
+          justifyContent: { xs: 'center', md: 'space-between' },
           gap: 3,
-          borderBottom: { xs: `4px solid ${marca.trigo}`, md: 'none' },
-          borderRight: { md: `6px solid ${marca.trigo}` },
+          borderBottom: { xs: `4px solid ${marca.azulClaro}`, md: 'none' },
+          borderRight: { md: `6px solid ${marca.azulClaro}` },
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: { xs: 'center', md: 'flex-start' }, flexDirection: { xs: 'row', md: 'column' }, gap: { xs: 1.5, md: 3 } }}>
-          <Box sx={{ display: { xs: 'none', md: 'block' } }}>
-            <Espiga size={96} />
-          </Box>
-          <Box sx={{ display: { xs: 'block', md: 'none' } }}>
-            <Espiga size={52} />
-          </Box>
-          <Typography
-            component="p"
-            sx={{
-              fontFamily: '"Bricolage Grotesque Variable", sans-serif',
-              fontWeight: 750,
-              letterSpacing: '-0.03em',
-              lineHeight: 0.95,
-              fontSize: { xs: '2.2rem', sm: '2.8rem', md: '5rem', lg: '5.75rem' },
-            }}
-          >
-            Alimentos
-            <br />
-            Sevilla
-          </Typography>
-        </Box>
+        <Box
+          component="img"
+          src={LOGO_BLANCO}
+          alt="Alimentos Sevilla"
+          sx={{ width: { xs: 190, sm: 240, md: 'min(420px, 80%)' }, height: 'auto', display: 'block', mt: { md: 4 } }}
+        />
         <Box sx={{ maxWidth: 420, display: { xs: 'none', md: 'block' } }}>
           <Typography sx={{ fontSize: '1.15rem', lineHeight: 1.5, opacity: 0.92 }}>
             Registra las solicitudes de tu área, revisa su análisis y avisa al equipo responsable desde un solo lugar.

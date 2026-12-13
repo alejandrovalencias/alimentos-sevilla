@@ -14,7 +14,7 @@ function Tarjeta({ titulo, valor, acento }: { titulo: string; valor: number | nu
       </Typography>
       <Typography
         component="p"
-        sx={{ fontFamily: '"Bricolage Grotesque Variable", sans-serif', fontWeight: 700, fontSize: { xs: '2rem', sm: '2.5rem' }, lineHeight: 1.1 }}
+        sx={{ fontWeight: 700, fontSize: { xs: '2rem', sm: '2.5rem' }, lineHeight: 1.1 }}
       >
         {valor === null ? <Skeleton width={48} /> : valor}
       </Typography>
@@ -25,8 +25,8 @@ function Tarjeta({ titulo, valor, acento }: { titulo: string; valor: number | nu
 export function Indicadores({ total, pendientes }: Props) {
   return (
     <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
-      <Tarjeta titulo="Total de solicitudes" valor={total} acento={marca.oliva} />
-      <Tarjeta titulo="Pendientes" valor={pendientes} acento={marca.trigo} />
+      <Tarjeta titulo="Total de solicitudes" valor={total} acento={marca.azul} />
+      <Tarjeta titulo="Pendientes" valor={pendientes} acento={marca.ambar} />
     </Box>
   );
 }

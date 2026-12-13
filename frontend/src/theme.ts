@@ -1,24 +1,24 @@
-import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/figtree';
 import { createTheme } from '@mui/material';
 
-/** Tokens de marca de Alimentos Sevilla. */
+/** Tokens de marca tomados del logo de Alimentos Sevilla (azul #174577 con blanco). */
 export const marca = {
-  oliva: '#3B5B2E',
-  olivaOscuro: '#2C4622',
-  trigo: '#D9A23A',
-  tinta: '#1F2A1F',
-  fondo: '#F5F6F1',
-  borde: '#DDE2D6',
-  apagado: '#5E6B5A',
+  azul: '#174577',
+  azulOscuro: '#0F3359',
+  azulClaro: '#5C93CF',
+  ambar: '#D9932B',
+  tinta: '#18293D',
+  fondo: '#F3F6FA',
+  borde: '#D8E0EA',
+  apagado: '#566880',
 };
 
-const titulos = '"Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif';
+export const LOGO_BLANCO = '/marca/logo-alimentos-sevilla-blanco.png';
 
 export const theme = createTheme({
   palette: {
-    primary: { main: marca.oliva, dark: marca.olivaOscuro, contrastText: '#FFFFFF' },
-    secondary: { main: marca.trigo, contrastText: marca.tinta },
+    primary: { main: marca.azul, dark: marca.azulOscuro, contrastText: '#FFFFFF' },
+    secondary: { main: marca.azulClaro, contrastText: '#FFFFFF' },
     background: { default: marca.fondo, paper: '#FFFFFF' },
     text: { primary: marca.tinta, secondary: marca.apagado },
     divider: marca.borde,
@@ -29,9 +29,9 @@ export const theme = createTheme({
   },
   typography: {
     fontFamily: '"Figtree Variable", system-ui, sans-serif',
-    h4: { fontFamily: titulos, fontWeight: 700, letterSpacing: '-0.02em' },
-    h5: { fontFamily: titulos, fontWeight: 700, letterSpacing: '-0.015em' },
-    h6: { fontFamily: titulos, fontWeight: 650 },
+    h4: { fontWeight: 700, letterSpacing: '-0.02em' },
+    h5: { fontWeight: 700, letterSpacing: '-0.015em' },
+    h6: { fontWeight: 650 },
     subtitle1: { fontWeight: 600 },
     button: { textTransform: 'none', fontWeight: 600 },
   },
@@ -46,7 +46,7 @@ export const theme = createTheme({
     MuiCard: { styleOverrides: { root: { borderRadius: 12 } } },
     MuiTableCell: {
       styleOverrides: {
-        head: { fontWeight: 600, color: marca.apagado, backgroundColor: '#EEF1E9', borderBottomColor: marca.borde },
+        head: { fontWeight: 600, color: marca.apagado, backgroundColor: '#EAF0F7', borderBottomColor: marca.borde },
         body: { borderBottomColor: marca.borde },
       },
     },
