@@ -66,6 +66,28 @@ Ambos valores vienen de `SEED_DEMO_EMAIL` / `SEED_DEMO_PASSWORD` del `.env`; par
 usuario ficticio, cámbialos y ejecuta `npm run seed` en `backend/`. La contraseña se guarda con
 bcrypt; nunca en texto plano.
 
+### Opción B: todo con Docker (un solo comando)
+
+Requiere solo Docker. Usa el **mismo `.env`** (copia de `.env.example`); `docker-compose.yml`
+únicamente sobrescribe lo que cambia por estar dentro de la red de Docker (`DB_HOST=postgres`,
+`NOTIFICACIONES_URL=http://notificaciones:4001`, `API_HOST`/`NOTIF_HOST=0.0.0.0`, `TRUST_PROXY=1`).
+
+```bash
+cp .env.example .env
+docker compose up -d --build        # postgres + backend + notificaciones + frontend
+```
+
+- App: **http://localhost:8080** (cambiar con `FRONTEND_PORT`). Swagger: http://localhost:8080/api/docs.
+- nginx sirve el frontend y reenvía `/api` al backend (mismo origen: la cookie de sesión funciona igual).
+- Al arrancar, el backend aplica las migraciones y **carga los datos demo solo si la base está vacía**
+  (`seed.js --si-vacio`): reiniciar los contenedores no borra datos.
+- Detener / reiniciar el servicio simulado (prueba del fallo): `docker compose stop notificaciones` y
+  `docker compose start notificaciones`. Sin el contenedor, la API responde 503 o 504 en ≤ 5 s.
+- Logs: `docker compose logs -f backend`. Apagar: `docker compose down` (con `-v` también borra los datos).
+- Reiniciar los datos: `docker compose exec backend node dist/database/seed.js`.
+- Sin `NODE_ENV=production` a propósito: en producción la cookie es `Secure` (requiere HTTPS) y
+  Swagger se desactiva.
+
 ### Reiniciar los datos
 
 ```bash
@@ -311,7 +333,7 @@ aprovechó, qué se corrigió y cómo se verificó.
 
 - **Inicio** (spec): 2026-12-13 11:31 (UTC-05:00, Colombia)
 - **Mínimos completos y verificados**: 12:08 (≈ 37 min)
-- **Fin del desarrollo** (mejoras incluidas): 13:56 (≈ 2 h 25 min en total)
+- **Fin del desarrollo** (mejoras incluidas): 14:08 (≈ 2 h 37 min en total)
 - **Video demostrativo**: _(pendiente de grabar; añadir enlace)_
 - Detalle por commit: [`docs/bitacora-sesion.md`](docs/bitacora-sesion.md).
 - Lista de comprobación de los entregables obligatorios: [`docs/entregable-obligatorio.md`](docs/entregable-obligatorio.md).
@@ -330,7 +352,8 @@ filtros); historial de cambios (auditoría: quién creó, editó, eliminó, re-a
 con valores antes/después, botón *Historial* en el listado y el detalle); menú con dos
 secciones y consulta de solo lectura de notificaciones (indicadores, filtro, paginación);
 límite de intentos de login (429); documentación Swagger/OpenAPI en `/api/docs`; modelo real
-de IA opcional con OpenAI (`gpt-5.6-luna`) y respaldo simulado ([§4.1](#41-modelo-real-de-ia-opcional)); contador de caracteres en el formulario; identidad visual
+de IA opcional con OpenAI (`gpt-5.6-luna`) y respaldo simulado ([§4.1](#41-modelo-real-de-ia-opcional));
+docker-compose completo con un solo comando ([Opción B](#opción-b-todo-con-docker-un-solo-comando)); contador de caracteres en el formulario; identidad visual
 de Alimentos Sevilla.
 
 **Limitaciones conocidas**: el contador `NOT-xxx` es en memoria (se reinicia con el servicio);
@@ -338,7 +361,7 @@ las pruebas e2e usan la base local de desarrollo (crean y borran sus propios dat
 ejecutan en serie); un solo rol; `migration:generate` muestra diferencias cosméticas de
 nombres de constraints porque las migraciones se escribieron a mano.
 
-**Pendientes / retos opcionales**: servidor MCP y docker-compose completo.
+**Pendientes / retos opcionales**: servidor MCP.
 
 **Código reutilizado**: plantillas oficiales de `@nestjs/cli@11` (`nest new`) y `create-vite`
 (`react-ts`); sin otro código previo.

@@ -1,3 +1,6 @@
+# Levanta todo con un solo comando:   docker compose up -d --build
+# App: http://localhost:8080 (FRONTEND_PORT). Variables: el mismo .env (copia de .env.example).
+# En "environment" solo se sobrescribe lo que cambia por estar dentro de la red de Docker.
 services:
   postgres:
     image: postgres:16-alpine
@@ -15,6 +18,47 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  notificaciones:
+    build: ./notificaciones
+    container_name: sevilla-notificaciones
+    env_file: .env
+    environment:
+      NOTIF_HOST: 0.0.0.0
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.NOTIF_PORT || 4001) + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: sevilla-backend
+    env_file: .env
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      API_HOST: 0.0.0.0
+      NOTIFICACIONES_URL: http://notificaciones:${NOTIF_PORT:-4001}
+      TRUST_PROXY: "1"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # No depende de notificaciones: si ese servicio cae, la API sigue y reporta el fallo (503).
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/api/auth/me').then(r => process.exit(r.status === 401 ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  frontend:
+    build: ./frontend
+    container_name: sevilla-frontend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   pgdata:

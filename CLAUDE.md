@@ -18,6 +18,10 @@ independiente**. Todo debe funcionar **en local, sin cuentas ni claves externas*
 | `e2e-ui/` | Recorrido de interfaz con Playwright (navegador real) | — |
 | `docs/` | Verificación, evidencias de IA, peticiones HTTP, diseño y plan (`docs/superpowers/`) | — |
 
+Docker: `docker-compose.yml` + `Dockerfile` en backend, frontend (nginx con proxy `/api`) y
+notificaciones; solo sobrescribe hosts de red. El backend arranca con migraciones + `seed --si-vacio`.
+`API_HOST`/`TRUST_PROXY` controlan la escucha y la IP real detrás de nginx.
+
 Un **único `.env` en la raíz** (copiar de `.env.example`) lo leen backend y notificaciones.
 PostgreSQL corre en Docker (`docker compose up -d postgres`).
 
@@ -40,6 +44,10 @@ npm run build              # tsc -b + build (sirve de chequeo de tipos)
 # Notificaciones (desde notificaciones/)
 npm start                  # 127.0.0.1:4001
 npm test
+
+# Todo con Docker (desde la raíz): app en http://localhost:8080
+docker compose up -d --build
+docker compose stop notificaciones   # prueba del fallo; luego: docker compose start notificaciones
 
 # Recorrido de UI (desde e2e-ui/): requiere db:reset, API y frontend arriba y
 # el servicio de notificaciones DETENIDO (el script lo arranca/detiene)

@@ -55,6 +55,25 @@ API; **✔ navegador** comprobado con el recorrido de interfaz en Chromium (abaj
 Caso de timeout (servicio que acepta la conexión pero no responde): cubierto por la prueba
 `servicio que no responde → timeout dentro del límite` (504 en la API, límite 5000 ms).
 
+## Contenedores (docker compose)
+
+`docker compose up -d --build` y recorrido en http://localhost:8080 (2026-12-13):
+
+| Paso | Resultado |
+|---|---|
+| Construir y levantar los 4 servicios | ✔ postgres, backend, notificaciones y frontend `healthy` |
+| Ruta protegida sin sesión → login; login demo y listado | ✔ |
+| Crear solicitud (análisis generado) | ✔ |
+| Enviar notificación | ✔ `NOT-001` recibida |
+| `docker compose stop notificaciones` y enviar | ✔ error informado en ~4,4 s (≤ 5 s), botón activo, intento registrado como fallido |
+| `docker compose start notificaciones` y *Reintentar* | ✔ recibida |
+| `docker compose restart backend` | ✔ datos e intentos conservados ("Seed omitido: la base ya tiene datos") |
+| Base vacía (evaluador) | ✔ 3 migraciones aplicadas, 6 solicitudes + usuario demo cargados; el segundo arranque no recarga |
+| Swagger a través de nginx (`/api/docs`) | ✔ 200 |
+
+Nota: con el contenedor detenido, la resolución DNS de Docker puede tardar; según el momento la API
+responde 503 ("no está disponible") o 504 ("no respondió en 5 segundos"), siempre en ≤ 5 s.
+
 ## Prueba opcional con IA real (OpenAI)
 
 Identificada aparte, porque no forma parte del flujo obligatorio. Requiere `AI_MODE=openai` y

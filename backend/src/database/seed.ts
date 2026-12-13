@@ -64,6 +64,12 @@ async function seed(): Promise<void> {
 
   const simulado = new SimuladoProvider();
   await AppDataSource.initialize();
+  // --si-vacio: solo carga datos si la base no tiene usuarios (arranque en Docker sin borrar datos).
+  if (process.argv.includes('--si-vacio') && (await AppDataSource.getRepository(Usuario).count()) > 0) {
+    console.log('Seed omitido: la base ya tiene datos.');
+    await AppDataSource.destroy();
+    return;
+  }
   try {
     await AppDataSource.transaction(async (m) => {
       await m.query('TRUNCATE historial_solicitudes, notificaciones, analisis_ia, solicitudes, usuarios CASCADE');
