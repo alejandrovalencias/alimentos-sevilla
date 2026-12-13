@@ -26,12 +26,12 @@ import type { Solicitud } from "../types";
 import { EstadoChip, PrioridadChip } from "./Chips";
 import { HistorialDialog } from "./HistorialDialog";
 
-const fecha = (iso: string) =>
-  new Date(iso).toLocaleDateString("es-CO", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+/** Fecha en formato día-mes-año (13-12-2026). */
+const fecha = (iso: string) => {
+  const d = new Date(iso);
+  const dos = (n: number) => String(n).padStart(2, '0');
+  return `${dos(d.getDate())}-${dos(d.getMonth() + 1)}-${d.getFullYear()}`;
+};
 
 export function SolicitudesLista({
   solicitudes,
