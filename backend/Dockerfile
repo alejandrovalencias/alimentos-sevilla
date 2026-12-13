@@ -15,5 +15,5 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 USER node
 EXPOSE 3000
-# Migraciones → datos demo solo si la base está vacía → API
-CMD ["sh", "-c", "npx typeorm migration:run -d dist/database/data-source.js && node dist/database/seed.js --si-vacio && node dist/main.js"]
+# Crear la BD si no existe → migraciones → datos demo solo si la base está vacía → API
+CMD ["sh", "-c", "node dist/database/crear-bd.js && npx typeorm migration:run -d dist/database/data-source.js && node dist/database/seed.js --si-vacio && node dist/main.js"]

@@ -79,8 +79,10 @@ docker compose up -d --build        # postgres + backend + notificaciones + fron
 
 - App: **http://localhost:8080** (cambiar con `FRONTEND_PORT`). Swagger: http://localhost:8080/api/docs.
 - nginx sirve el frontend y reenvía `/api` al backend (mismo origen: la cookie de sesión funciona igual).
-- Al arrancar, el backend aplica las migraciones y **carga los datos demo solo si la base está vacía**
-  (`seed.js --si-vacio`): reiniciar los contenedores no borra datos.
+- Al arrancar, el backend **crea la base de datos si no existe** (`crear-bd.js`), aplica las
+  migraciones y **carga los datos demo solo si la base está vacía** (`seed.js --si-vacio`):
+  reiniciar los contenedores no borra datos, y una base eliminada (volumen borrado, tablas
+  borradas o `DROP DATABASE`) se reconstruye desde cero.
 - Detener / reiniciar el servicio simulado (prueba del fallo): `docker compose stop notificaciones` y
   `docker compose start notificaciones`. Sin el contenedor, la API responde 503 o 504 en ≤ 5 s.
 - Logs: `docker compose logs -f backend`. Apagar: `docker compose down` (con `-v` también borra los datos).
@@ -91,7 +93,7 @@ docker compose up -d --build        # postgres + backend + notificaciones + fron
 ### Reiniciar los datos
 
 ```bash
-cd backend && npm run db:reset   # borra el esquema, aplica migraciones y recarga el seed
+cd backend && npm run db:reset   # crea la BD si no existe, borra el esquema, migra y recarga el seed
 ```
 
 Los datos persisten entre reinicios gracias al volumen Docker `pgdata`. Para borrarlo por

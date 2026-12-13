@@ -19,7 +19,8 @@ independiente**. Todo debe funcionar **en local, sin cuentas ni claves externas*
 | `docs/` | Verificación, evidencias de IA, peticiones HTTP, diseño y plan (`docs/superpowers/`) | — |
 
 Docker: `docker-compose.yml` + `Dockerfile` en backend, frontend (nginx con proxy `/api`) y
-notificaciones; solo sobrescribe hosts de red. El backend arranca con migraciones + `seed --si-vacio`.
+notificaciones; solo sobrescribe hosts de red. El backend arranca con `crear-bd` (crea la BD si no existe) +
+migraciones + `seed --si-vacio`.
 `API_HOST`/`TRUST_PROXY` controlan la escucha y la IP real detrás de nginx.
 
 Un **único `.env` en la raíz** (copiar de `.env.example`) lo leen backend y notificaciones.

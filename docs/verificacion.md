@@ -69,6 +69,7 @@ Caso de timeout (servicio que acepta la conexión pero no responde): cubierto po
 | `docker compose start notificaciones` y *Reintentar* | ✔ recibida |
 | `docker compose restart backend` | ✔ datos e intentos conservados ("Seed omitido: la base ya tiene datos") |
 | Base vacía (evaluador) | ✔ 3 migraciones aplicadas, 6 solicitudes + usuario demo cargados; el segundo arranque no recarga |
+| Base de datos inexistente (`DROP DATABASE` con el volumen intacto) | ✔ "Base de datos creada" → 3 migraciones → seed; segundo arranque: "ya existe", sin migraciones pendientes, seed omitido |
 | Swagger a través de nginx (`/api/docs`) | ✔ 200 |
 
 Nota: con el contenedor detenido, la resolución DNS de Docker puede tardar; según el momento la API
